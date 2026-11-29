@@ -253,7 +253,7 @@ export async function POST(req) {
         }
 
         if (!Array.isArray(participants) || participants.length !== quote.slots) {
-            return NextResponse.json({ success: false, message: 'Participant details must match the number of slots.' }, { status: 400 });
+            return NextResponse.json({ success: false, message: 'The booking must include one guest per slot.' }, { status: 400 });
         }
 
         const email = typeof contactDetails?.email === 'string' ? contactDetails.email.trim().toLowerCase() : '';
