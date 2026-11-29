@@ -338,7 +338,7 @@ function BookingSuccessContent() {
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <p className="font-bold text-gray-900 text-base flex items-center gap-2 mb-1" style={fontStyle}>
-                                                            <Ticket className="w-4 h-4 text-emerald-600 shrink-0" /> <span className="truncate">{t.name || `Participant ${idx + 1}`}</span>
+                                                            <Ticket className="w-4 h-4 text-emerald-600 shrink-0" /> <span className="truncate">{t.name || `Guest ${idx + 1}`}</span>
                                                         </p>
                                                         <div className="text-left mt-1 space-y-0.5" style={fontStyle}>
                                                             {(t.idType || t.idNumber) && <p className="text-[10px] font-medium text-gray-500 uppercase truncate">

@@ -1045,7 +1045,7 @@ const EventDetails = ({ event, loading = false }) => {
               {/* â”€â”€ Form Details (Left) â”€â”€ */}
               <div className="w-full lg:w-[65%] space-y-6">
 
-                {/* Card: Number of Participants */}
+                {/* Slot quantity */}
                 <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-4">
@@ -1056,8 +1056,8 @@ const EventDetails = ({ event, loading = false }) => {
                         <ArrowLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
                       </button>
                       <div>
-                        <h2 className="text-xl font-bold text-gray-900 mb-1">Number of Participants</h2>
-                        <p className="text-gray-500 text-sm font-medium">{event.price ? <>{"\u20B9"}{event.price.toLocaleString()} per person</> : 'Free per person'}</p>
+                        <h2 className="text-xl font-bold text-gray-900 mb-1">Number of Slots</h2>
+                        <p className="text-gray-500 text-sm font-medium">{event.price ? <>{"\u20B9"}{event.price.toLocaleString()} per slot</> : 'Free'}</p>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2">
@@ -1212,7 +1212,7 @@ const EventDetails = ({ event, loading = false }) => {
                 
                 {(participantFields.length > 0 || event.customFormFields?.length > 0) && (
                 <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm">
-                  <h2 className="text-xl font-bold text-gray-900 mb-4">Participant Details</h2>
+                  <h2 className="text-xl font-bold text-gray-900 mb-4">Guest Details</h2>
                   <div className="space-y-4">
                     {Array.from({ length: bookingSlots }).map((_, i) => {
                       const p = formData.participants[i] || {};
@@ -1237,7 +1237,7 @@ const EventDetails = ({ event, loading = false }) => {
                                 {isFilled ? <CheckCircle className="w-4 h-4" /> : (i + 1)}
                               </div>
                               <div className="text-left">
-                                <p className="text-sm font-bold text-gray-900">Participant {i + 1}</p>
+                                <p className="text-sm font-bold text-gray-900">Guest {i + 1}</p>
                                 {!isExpanded && participantSummary && (
                                   <p className="text-xs text-gray-500 truncate mt-0.5 font-medium capitalize">
                                     {participantSummary}
@@ -1402,7 +1402,7 @@ const EventDetails = ({ event, loading = false }) => {
                                     </div>
                                   )}
 
-                                  {/* Custom Form integration inside Participant Details */}
+                                  {/* Additional guest fields */}
                                   {event.applicationFormType === 'customized' && event.customFormFields?.length > 0 && (
                                     <div className="md:col-span-2 pt-6 border-t border-gray-100 mt-2">
                                         <h3 className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wide">Other Information</h3>
@@ -1527,7 +1527,7 @@ const EventDetails = ({ event, loading = false }) => {
                         )}
 
                         <div className="pt-4 border-t border-gray-200">
-                          <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-3">{`Participants (${bookingSlots})`}</p>
+                          <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-3">{`Guests (${bookingSlots})`}</p>
                           <div className="space-y-2.5">
                             {Array.from({ length: bookingSlots }).map((_, i) => {
                               const participant = formData.participants[i];
@@ -1537,7 +1537,7 @@ const EventDetails = ({ event, loading = false }) => {
                               ].filter(Boolean).join(' · ');
                               return (
                                 <div key={i} className="flex justify-between items-center text-sm">
-                                  <span className="font-bold text-gray-900">{participantFields.includes('name') && participant?.name || `Participant ${i + 1}`}</span>
+                                  <span className="font-bold text-gray-900">{participantFields.includes('name') && participant?.name || `Guest ${i + 1}`}</span>
                                   <div className="flex flex-col items-end gap-1">
                                     {summary && <span className="text-gray-500 font-medium capitalize">{summary}</span>}
                                     {participantFields.includes('idProofImage') && participant?.idProofImage && (

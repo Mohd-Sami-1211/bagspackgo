@@ -39,13 +39,13 @@ export function normalizeEventParticipant(participant, participantFields, index)
     if (fields.some((field) => !values[field]) ||
         (fields.includes('age') && (!Number.isInteger(values.age) || values.age < 1 || values.age > 120)) ||
         (fields.includes('phone') && (values.phone.length < 7 || values.phone.length > 15))) {
-        throw new EventBookingValidationError(`Participant ${index + 1} has incomplete or invalid details.`);
+        throw new EventBookingValidationError(`Guest ${index + 1} has incomplete or invalid details.`);
     }
 
     const proof = values.idProofImage;
     if (fields.includes('idProofImage') &&
         (typeof proof !== 'string' || proof.length > 4_000_000 || !/^(data:image\/|https:\/\/)/i.test(proof))) {
-        throw new EventBookingValidationError(`Participant ${index + 1}'s ID proof has an invalid format or is too large.`);
+        throw new EventBookingValidationError(`Guest ${index + 1}'s ID proof has an invalid format or is too large.`);
     }
 
     const storageKeys = { nationality: 'country', idProofImage: 'idProofUrl' };

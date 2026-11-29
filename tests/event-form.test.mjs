@@ -37,7 +37,7 @@ test('ID number and ID image can each be required independently of ID type', () 
     const proof = 'data:image/jpeg;base64,AAAA';
     assert.equal(normalizeEventParticipant({ idNumber: 'ABC' }, ['idNumber'], 0).idNumber, 'ABC');
     assert.equal(normalizeEventParticipant({ idProofImage: proof }, ['idProofImage'], 0).idProofUrl, proof);
-    assert.throws(() => normalizeEventParticipant({}, ['idNumber'], 1), /Participant 2/);
+    assert.throws(() => normalizeEventParticipant({}, ['idNumber'], 1), /Guest 2/);
     assert.throws(() => normalizeEventParticipant({ idProofImage: 'invalid' }, ['idProofImage'], 0), /invalid format/);
 });
 
