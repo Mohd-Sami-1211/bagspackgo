@@ -5,35 +5,9 @@ import { Event } from '@/models/event.model';
 import { Guide } from '@/models/guide.model';
 import { GuideDetails } from '@/models/guidedetails.model';
 import { EVENT_MEDIA_STATUSES, eventMediaHeaders } from '@/lib/eventMediaAccess';
+import { imageResponse } from '@/lib/imageResponse';
 
 export const dynamic = 'force-dynamic';
-
-function imageResponse(source, request, headers) {
-    const image = source?.trim();
-    if (!image) return null;
-
-    if (/^https?:\/\//i.test(image)) {
-        return NextResponse.redirect(image, { headers });
-    }
-
-    if (image.startsWith('/')) {
-        return NextResponse.redirect(new URL(image, request.url), { headers });
-    }
-
-    const dataUrl = image.match(/^data:(image\/[a-z0-9.+-]+);base64,([a-z0-9+/=\s]+)$/i);
-    if (!dataUrl) return null;
-
-    const body = Buffer.from(dataUrl[2].replace(/\s/g, ''), 'base64');
-    if (!body.length) return null;
-
-    return new Response(body, {
-        headers: {
-            ...headers,
-            'Content-Type': dataUrl[1].toLowerCase(),
-            'Content-Length': String(body.length),
-        },
-    });
-}
 
 export async function GET(request, context) {
     try {

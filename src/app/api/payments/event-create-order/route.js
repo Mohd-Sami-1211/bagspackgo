@@ -98,7 +98,7 @@ export async function POST(request) {
             _id: booking.event,
             status: 'published',
             date: { $gte: new Date() },
-        }).select('totalSlots bookedSlots reservedSlots showAvailableSlots showTotalSlots pricePerSlot applicationFormType customFormFields').lean();
+        }).select('totalSlots bookedSlots reservedSlots showAvailableSlots showTotalSlots pricePerSlot applyPlatformFee applicationFormType customFormFields').lean();
         if (!eventDoc) {
             await releaseEventBookingHold(booking._id, { reason: 'Event is no longer bookable' });
             return NextResponse.json({ success: false, message: 'Event is no longer available for booking' }, { status: 409 });
@@ -111,6 +111,11 @@ export async function POST(request) {
         booking.amountPaid = quote.totalPayable;
         booking.extraChargesTotal = quote.extraChargesTotal;
         booking.customFormResponses = quote.customFormResponses;
+        booking.subtotal = quote.subtotal;
+        booking.platformFee = quote.platformFee;
+        booking.gatewayFee = quote.gatewayFee;
+        booking.gstOnGateway = quote.gstOnGateway;
+        booking.totalFees = quote.totalFees;
         const available = eventDoc.totalSlots
             - (eventDoc.bookedSlots || 0)
             - (eventDoc.reservedSlots || 0)

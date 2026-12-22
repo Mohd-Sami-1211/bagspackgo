@@ -7,6 +7,7 @@ import { User } from '@/models/user.model';
 import { sendEventBookingConfirmation, sendEventRefundInitiated } from '@/lib/otp-service';
 import { getEventCustomFormFields, getEventParticipantFields } from '@/lib/eventForm';
 import { MAX_EVENT_SLOTS_PER_BOOKING } from './eventSlots.js';
+import { calculateEventFees, eventAppliesPlatformFee } from './eventFees.js';
 
 const MAX_TEXT_LENGTH = 2000;
 const MAX_UPLOAD_LENGTH = 3_000_000;
@@ -227,20 +228,13 @@ export function calculateEventBookingQuote(event, slots, rawResponses = []) {
 
     const subtotal = safeCharge(event.pricePerSlot) * slotCount;
     const baseForFees = subtotal + extraChargesTotal;
-    const platformFee = Math.round(baseForFees * 0.03);
-    const gatewayFee = Math.round(baseForFees * 0.02);
-    const gstOnGateway = Math.round(gatewayFee * 0.18);
-    const totalFees = platformFee + gatewayFee + gstOnGateway;
+    const fees = calculateEventFees(baseForFees, { applyPlatformFee: eventAppliesPlatformFee(event) });
 
     return {
         slots: slotCount,
         subtotal,
         extraChargesTotal,
-        platformFee,
-        gatewayFee,
-        gstOnGateway,
-        totalFees,
-        totalPayable: baseForFees + totalFees,
+        ...fees,
         customFormResponses,
     };
 }

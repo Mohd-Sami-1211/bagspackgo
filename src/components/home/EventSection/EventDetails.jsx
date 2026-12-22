@@ -17,6 +17,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import ProgressiveImage from '@/components/common/ProgressiveImage';
 import { useEventPhotos, useEventSponsors } from '@/lib/useTripCache';
 import { providerProfilePath } from '@/lib/providerSlug';
+import { calculateEventFees, eventAppliesPlatformFee } from '@/lib/eventFees';
+import LinkifiedText from '@/components/common/LinkifiedText';
+import { stripTextLinks } from '@/lib/textLinks';
 import { EVENT_PARTICIPANT_FIELDS, getEventParticipantFields } from '@/lib/eventForm';
 import { getEventSlotShortageMessage, getEventSlotsLabel, isEventSoldOut, MAX_EVENT_SLOTS_PER_BOOKING, shouldShowAvailableSlots } from '@/lib/eventSlots';
 
@@ -807,11 +810,9 @@ const EventDetails = ({ event, loading = false }) => {
   // Payment Calculations
   const subtotal = (event.price || 0) * bookingSlots;
   const baseForFees = subtotal + extraChargesTotal;
-  const platformFee = Math.round(baseForFees * 0.03);
-  const gatewayFee = Math.round(baseForFees * 0.02);
-  const gstOnGateway = Math.round(gatewayFee * 0.18);
-  const totalFees = platformFee + gatewayFee + gstOnGateway;
-  const totalPayable = baseForFees + totalFees;
+  const {
+    platformFeeApplied, platformFee, gatewayFee, gstOnGateway, totalFees, totalPayable,
+  } = calculateEventFees(baseForFees, { applyPlatformFee: eventAppliesPlatformFee(event) });
 
   const routeToPaymentReconciliation = (verification, returnPath) => {
     const params = new URLSearchParams({
@@ -1466,7 +1467,7 @@ const EventDetails = ({ event, loading = false }) => {
                           {event.highlights.slice(0, 4).map((h, idx) => (
                             <li key={idx} className="flex items-start gap-2.5 text-sm text-gray-700 font-medium">
                               <CheckCircle size={15} className="text-gray-900 mt-0.5 flex-shrink-0" />
-                              <span>{h}</span>
+                              <span><LinkifiedText text={h} /></span>
                             </li>
                           ))}
                         </ul>
@@ -1612,10 +1613,12 @@ const EventDetails = ({ event, loading = false }) => {
                                         className="overflow-hidden"
                                       >
                                         <div className="mt-3 space-y-2.5 pl-6 pr-2 py-3 bg-white/50 rounded-xl border border-gray-200/30">
+                                          {platformFeeApplied && (
                                           <div className="flex justify-between items-center gap-4 text-[11px] sm:text-xs font-medium text-gray-500">
                                             <span className="flex-1">Platform Charges (3%)</span>
                                             <span className="whitespace-nowrap">{"\u20B9"}{platformFee.toLocaleString()}</span>
                                           </div>
+                                          )}
                                           <div className="flex justify-between items-center gap-4 text-[11px] sm:text-xs font-medium text-gray-500">
                                             <span className="flex-1">Gateway Charges (2%)</span>
                                             <span className="whitespace-nowrap">{"\u20B9"}{gatewayFee.toLocaleString()}</span>
@@ -1798,6 +1801,28 @@ const EventDetails = ({ event, loading = false }) => {
                   </p>
                 </div>
               </div>
+
+              {event.organizers?.length > 0 && (
+                <div className="mb-3">
+                  <p className="text-xs text-gray-400 uppercase tracking-wider font-bold mb-2">In collaboration with</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {event.organizers.map((organizer, index) => (
+                      <li key={organizer.id || index} className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3">
+                        <span className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100">
+                          {organizer.logo ? (
+                            <img src={organizer.logo} alt="" loading="lazy" className="w-full h-full object-contain" />
+                          ) : (
+                            <span className="text-gray-900 font-black text-[10px]">
+                              {organizer.name.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-xs font-bold text-gray-800">{organizer.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="border-b border-gray-100 mb-4" />
 
@@ -2021,7 +2046,7 @@ const EventDetails = ({ event, loading = false }) => {
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-emerald-600 mb-3 border-b-2 border-gray-50 pb-2">About This Event</h2>
                 <div className="text-gray-700 whitespace-pre-wrap break-words leading-relaxed text-sm sm:text-base">
-                  {event.about || 'No description provided.'}
+                  {event.about ? <LinkifiedText text={event.about} /> : 'No description provided.'}
                 </div>
               </div>
 
@@ -2081,7 +2106,7 @@ const EventDetails = ({ event, loading = false }) => {
                     {validHighlights.map((h, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-gray-700 bg-amber-50/60 p-3 rounded-lg border border-amber-100 max-w-full overflow-hidden">
                         <CheckCircle className="text-amber-500 flex-shrink-0" size={16} />
-                        <span className="break-words w-full text-sm">{h}</span>
+                        <span className="break-words w-full text-sm"><LinkifiedText text={h} /></span>
                       </div>
                     ))}
                   </div>
@@ -2098,7 +2123,7 @@ const EventDetails = ({ event, loading = false }) => {
                     {validWhatsIncluded.map((item, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-gray-700 bg-gray-50/60 p-3 rounded-lg border border-gray-200 max-w-full overflow-hidden">
                         <CheckCircle className="text-gray-900 flex-shrink-0" size={16} />
-                        <span className="break-words w-full text-sm">{item}</span>
+                        <span className="break-words w-full text-sm"><LinkifiedText text={item} /></span>
                       </div>
                     ))}
                   </div>
@@ -2115,7 +2140,7 @@ const EventDetails = ({ event, loading = false }) => {
                     {validWhatsExcluded.map((item, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-gray-700 bg-red-50/60 p-3 rounded-lg border border-red-100 max-w-full overflow-hidden">
                         <XCircle className="text-red-400 flex-shrink-0" size={16} />
-                        <span className="break-words w-full text-sm">{item}</span>
+                        <span className="break-words w-full text-sm"><LinkifiedText text={item} /></span>
                       </div>
                     ))}
                   </div>
@@ -2147,7 +2172,7 @@ const EventDetails = ({ event, loading = false }) => {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">Step {i + 1}</span>
                         </div>
-                        <p className="text-gray-700 font-medium text-sm sm:text-base">{step}</p>
+                        <p className="text-gray-700 font-medium text-sm sm:text-base"><LinkifiedText text={step} /></p>
                       </div>
                     </div>
                   ))}
@@ -2182,7 +2207,7 @@ const EventDetails = ({ event, loading = false }) => {
                     {validWhatToBring.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-blue-700 text-sm leading-relaxed">
                         <CheckCircle className="text-blue-400 flex-shrink-0 mt-0.5" size={16} />
-                        <span>{item}</span>
+                        <span><LinkifiedText text={item} /></span>
                       </li>
                     ))}
                   </ul>
@@ -2199,7 +2224,7 @@ const EventDetails = ({ event, loading = false }) => {
                     {validRestrictions.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-rose-700 text-sm leading-relaxed">
                         <AlertCircle className="text-rose-400 flex-shrink-0 mt-0.5" size={16} />
-                        <span>{item}</span>
+                        <span><LinkifiedText text={item} /></span>
                       </li>
                     ))}
                   </ul>
@@ -2218,7 +2243,7 @@ const EventDetails = ({ event, loading = false }) => {
                         <span className="w-5 h-5 bg-amber-200 text-amber-800 rounded-full text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5">
                           {i + 1}
                         </span>
-                        <span>{tc}</span>
+                        <span><LinkifiedText text={tc} /></span>
                       </li>
                     ))}
                   </ol>
@@ -2238,7 +2263,7 @@ const EventDetails = ({ event, loading = false }) => {
                           onClick={() => toggleFaq(i)}
                           className={`w-full text-left p-4 flex justify-between items-center gap-3 transition-colors ${expandedFaqs[i] ? 'bg-amber-50 border-b border-amber-100' : 'hover:bg-gray-50'}`}
                         >
-                          <span className="font-semibold text-sm text-gray-800">{faq.question}</span>
+                          <span className="font-semibold text-sm text-gray-800">{stripTextLinks(faq.question)}</span>
                           <motion.div animate={{ rotate: expandedFaqs[i] ? 180 : 0 }} transition={{ duration: 0.2 }}>
                             <ChevronDown className={`w-5 h-5 flex-shrink-0 ${expandedFaqs[i] ? 'text-amber-600' : 'text-gray-400'}`} />
                           </motion.div>
@@ -2253,7 +2278,7 @@ const EventDetails = ({ event, loading = false }) => {
                               className="overflow-hidden"
                             >
                               <div className="p-4 text-gray-600 text-sm leading-relaxed bg-amber-50/30">
-                                {faq.answer}
+                                <LinkifiedText text={faq.answer} />
                               </div>
                             </motion.div>
                           )}

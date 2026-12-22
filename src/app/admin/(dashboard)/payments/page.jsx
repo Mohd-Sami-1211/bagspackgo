@@ -8,8 +8,8 @@ function PayoutModal({ payment, onClose, onConfirm }) {
     const [account, setAccount] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
-    // Calculate provider share minus platform fee
-    const payoutAmount = payment.amount - (payment.platformFee || 0);
+    // The API works out the provider's share; fall back for older responses.
+    const payoutAmount = payment.payoutAmount ?? (payment.amount - (payment.platformFee || 0));
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -33,10 +33,21 @@ function PayoutModal({ payment, onClose, onConfirm }) {
                         <span className="text-gray-400">Platform Fee</span>
                         <span className="text-amber-400 font-medium">- ₹{(payment.platformFee || 0).toLocaleString('en-IN')}</span>
                     </div>
+                    {payment.gatewayFees > 0 && (
+                        <div className="flex justify-between items-center">
+                            <span className="text-gray-400">Gateway Fee + GST</span>
+                            <span className="text-amber-400 font-medium">- ₹{payment.gatewayFees.toLocaleString('en-IN')}</span>
+                        </div>
+                    )}
                     <div className="pt-3 border-t border-gray-700 flex justify-between items-center text-lg font-bold">
                         <span className="text-gray-300 tracking-wide">Final Payout</span>
                         <span className="text-emerald-400">₹{payoutAmount.toLocaleString('en-IN')}</span>
                     </div>
+                    {payment.feesEstimated && (
+                        <p className="text-[11px] leading-relaxed text-gray-500">
+                            This booking was made before fees were recorded, so the split is worked out from the amount paid.
+                        </p>
+                    )}
                 </div>
 
                 <div className="space-y-4 mb-6 text-sm">
@@ -193,6 +204,9 @@ export default function AdminPaymentsPage() {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <p className="text-emerald-400 font-bold">₹{p.amount?.toLocaleString('en-IN')}</p>
+                                        {p.payoutAmount !== undefined && p.payoutAmount !== p.amount && (
+                                            <p className="text-[10px] text-gray-500 mt-1 font-sans">Payout ₹{p.payoutAmount.toLocaleString('en-IN')}</p>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4">
                                         <p className="text-gray-300">{p.provider}</p>

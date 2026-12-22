@@ -9,6 +9,7 @@ import { sanitizeCustomFormFields } from '@/lib/eventBooking';
 import { getEventParticipantFields } from '@/lib/eventForm';
 import { shouldShowAvailableSlots } from '@/lib/eventSlots';
 import { revalidatePublicEventSlots } from '@/lib/publicEvent';
+import { sanitizeEventOrganizers } from '@/lib/eventOrganizers';
 
 /**
  * GET /api/provider/events/[id]
@@ -204,9 +205,26 @@ export async function PATCH(request, context) {
             return NextResponse.json({ success: false, message: 'Choose whether to show the available slot count.' }, { status: 400 });
         }
 
+        // Like sponsors, organizers stay editable after an event is published.
+        const bodyKeys = Object.keys(body).filter(k => k !== 'action');
+        if (event.status !== "draft" && bodyKeys.length === 1 && bodyKeys[0] === 'organizers') {
+            if (!Array.isArray(body.organizers)) {
+                return NextResponse.json({ success: false, message: 'Organizers must be a list.' }, { status: 400 });
+            }
+            event.organizers = sanitizeEventOrganizers(body.organizers);
+            event.markModified('organizers');
+            await event.save();
+            revalidatePublicEventSlots();
+            return NextResponse.json({
+                success: true,
+                message: 'Organizers updated successfully!',
+                organizers: event.organizers,
+            });
+        }
+
         // Published events allow changes to capacity and its public display.
         if (event.status !== "draft") {
-            const keys = Object.keys(body).filter(k => k !== 'action');
+            const keys = bodyKeys;
             const onlyUpdatingSlots = keys.length > 0 && keys.every(key => ['totalSlots', 'showAvailableSlots'].includes(key));
             
             if (!onlyUpdatingSlots) {
@@ -300,6 +318,11 @@ export async function PATCH(request, context) {
             event.markModified('sponsors');
         }
 
+        if (Array.isArray(body.organizers)) {
+            event.organizers = sanitizeEventOrganizers(body.organizers);
+            event.markModified('organizers');
+        }
+
         // Normalize custom fields so option prices and response types remain safe.
         if (Array.isArray(body.participantFields)) {
             event.participantFields = getEventParticipantFields(body.participantFields);
@@ -360,7 +383,7 @@ export async function PATCH(request, context) {
         }
 
         await event.save();
-        if (body.action === 'publish') revalidatePublicEventSlots();
+        if (body.action === 'publish' || Array.isArray(body.organizers)) revalidatePublicEventSlots();
 
         return NextResponse.json({
             success: true,

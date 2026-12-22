@@ -8,7 +8,7 @@
  * @param {number} options.quality - JPEG quality 0–1 (default 0.7).
  * @returns {Promise<string>} A data-URL base64 string.
  */
-export const compressImage = (file, { maxWidth = 1200, quality = 0.7 } = {}) => {
+export const compressImage = (file, { maxWidth = 1200, quality = 0.7, type = 'image/jpeg' } = {}) => {
     return new Promise((resolve, reject) => {
         // Non-image files (PDFs, etc.) — just convert to base64 as-is
         if (!file.type.startsWith('image/')) {
@@ -38,8 +38,8 @@ export const compressImage = (file, { maxWidth = 1200, quality = 0.7 } = {}) => 
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, width, height);
 
-                // Always output as JPEG for smaller size
-                const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+                // JPEG by default for smaller size; logos pass a type that keeps transparency
+                const compressedBase64 = canvas.toDataURL(type, quality);
                 resolve(compressedBase64);
             };
             img.onerror = () => reject(new Error('Failed to load image for compression'));

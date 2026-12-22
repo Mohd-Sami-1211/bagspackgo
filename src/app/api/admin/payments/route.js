@@ -3,6 +3,7 @@ import connectDB from '@/lib/db';
 import { TripBooking } from '@/models/tripbooking.model';
 import { Booking as EventBooking } from '@/models/booking.model';
 import { getCurrentAdmin } from '@/lib/adminAuth';
+import { getEventBookingPayout } from '@/lib/eventFees';
 
 export async function GET(req) {
     try {
@@ -25,19 +26,30 @@ export async function GET(req) {
             EventBooking.find(query).populate('user', 'username').populate({ path: 'event', select: 'title guide', populate: { path: 'guide', select: 'username' } }).lean()
         ]);
 
-        const formatBooking = (b, type) => ({
+        const formatBooking = (b, type) => {
+            const isEvent = type === 'EventBooking';
+            const amount = isEvent ? b.amountPaid : b.totalAmount;
+            // Event users pay platform + gateway fees on top of the ticket price;
+            // the provider is owed the ticket price and form extras only.
+            const eventPayout = isEvent ? getEventBookingPayout(b) : null;
+            const platformFee = isEvent ? eventPayout.platformFee : (b.platformFee || 0);
+            return {
             _id: b._id,
             model: type,
             bookingRef: type === 'EventBooking' ? b.paymentId : b.bookingRef,
             user: b.user?.username || 'Unknown',
             provider: type === 'EventBooking' ? b.event?.guide?.username : b.provider?.username,
-            amount: type === 'EventBooking' ? b.amountPaid : b.totalAmount,
+            amount,
             date: b.bookingDate || b.createdAt,
-            platformFee: b.platformFee || 0,
+            platformFee,
+            gatewayFees: isEvent ? eventPayout.gatewayFees : 0,
+            payoutAmount: isEvent ? eventPayout.payoutAmount : Math.max(0, (amount || 0) - platformFee),
+            feesEstimated: isEvent ? eventPayout.estimated : false,
             providerPaymentStatus: b.providerPaymentStatus || 'pending',
             providerTransactionId: b.providerTransactionId || '',
             providerPaymentDate: b.providerPaymentDate || null
-        });
+            };
+        };
 
         const all = [
             ...trips.map(t => formatBooking(t, 'TripBooking')),

@@ -51,6 +51,13 @@ const bookingSchema = new mongoose.Schema({
     }],
     // Total extra charges from custom form option selections
     extraChargesTotal: { type: Number, default: 0 },
+    // Fee breakdown at checkout. Unset on bookings made before it was stored;
+    // read those through getEventBookingPayout().
+    subtotal: { type: Number, min: 0 },
+    platformFee: { type: Number, min: 0 },
+    gatewayFee: { type: Number, min: 0 },
+    gstOnGateway: { type: Number, min: 0 },
+    totalFees: { type: Number, min: 0 },
     status: { type: String, enum: ['pending', 'confirmed', 'cancelled', 'completed', 'cancellation_requested', 'refund_initiated'], default: 'pending' },
     cancellationDetails: {
         reason: { type: String, default: '' },

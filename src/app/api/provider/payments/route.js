@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { TripBooking } from "@/models/tripbooking.model";
 import { Booking } from "@/models/booking.model";
 import { Event } from "@/models/event.model";
+import { getEventBookingPayout } from "@/lib/eventFees";
 
 export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
@@ -54,7 +55,8 @@ export async function GET() {
             title: b.event?.title || 'Event',
             bookingRef: b._id, // Event bookings use object ID as ref mostly, or we map it to string
             date: b.createdAt,
-            amount: b.amountPaid,
+            // Providers are owed the ticket price and extras, not the fees users paid on top.
+            amount: getEventBookingPayout(b).payoutAmount,
             providerPaymentStatus: b.providerPaymentStatus || "pending",
             providerTransactionId: b.providerTransactionId || "",
             providerPaymentDate: b.providerPaymentDate || null,

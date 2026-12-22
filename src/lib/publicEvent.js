@@ -8,6 +8,7 @@ import { isPublicProvider } from '@/lib/seo';
 import { providerProfilePath } from '@/lib/providerSlug';
 import { getEventCustomFormFields, getEventParticipantFields } from '@/lib/eventForm';
 import { getPublicEventSlots } from '@/lib/eventSlots';
+import { eventAppliesPlatformFee } from '@/lib/eventFees';
 
 async function queryPublicEventDetails(id) {
     if (!mongoose.Types.ObjectId.isValid(id)) return null;
@@ -60,6 +61,18 @@ async function queryPublicEventDetails(id) {
                 photoCount: { $size: { $ifNull: ['$photographs', []] } },
                 hasPoster: { $gt: [{ $strLenCP: { $ifNull: ['$poster', ''] } }, 0] },
                 sponsorCount: { $size: { $ifNull: ['$sponsors', []] } },
+                applyPlatformFee: 1,
+                organizers: {
+                    $map: {
+                        input: { $ifNull: ['$organizers', []] },
+                        as: 'organizer',
+                        in: {
+                            _id: '$$organizer._id',
+                            name: '$$organizer.name',
+                            hasLogo: { $gt: [{ $strLenCP: { $ifNull: ['$$organizer.logo', ''] } }, 0] },
+                        },
+                    },
+                },
             },
         },
     ]);
@@ -116,6 +129,12 @@ async function queryPublicEventDetails(id) {
         guideLogo: `/api/events/${eventId}/guide-logo`,
         photoCount: event.photoCount || 0,
         sponsorCount: event.sponsorCount || 0,
+        organizers: (event.organizers || []).filter(o => o?.name).map((o) => ({
+            id: o._id?.toString() || '',
+            name: o.name,
+            logo: o.hasLogo && o._id ? `/api/events/${eventId}/organizers/${o._id.toString()}/logo` : '',
+        })),
+        applyPlatformFee: eventAppliesPlatformFee(event),
         termsAndConditions: event.termsAndConditions || [],
         destinationLink: event.destinationLink || '',
         visibility: event.visibility || 'public',
@@ -128,7 +147,7 @@ async function queryPublicEventDetails(id) {
 
 export const getPublicEventDetails = unstable_cache(
     queryPublicEventDetails,
-    ['public-event-details-v9'],
+    ['public-event-details-v10'],
     { revalidate: 30, tags: ['public-event-details'] }
 );
 

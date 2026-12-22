@@ -1,4 +1,5 @@
 'use client';
+import LinkifiedText from '@/components/common/LinkifiedText';
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -503,6 +504,7 @@ export default function BookingDetailPage() {
     const whatToBring = getList('whatToBring');
     const restrictions = getList('restrictions');
     const sponsors = booking?.sponsors || pSnapshot?.sponsors || [];
+    const organizers = isEvent ? (booking?.organizers || []).filter(o => o?.name) : [];
     const coverImage = booking?.poster || booking?.coverImage || '/images/hero.svg';
 
     /* ─── Loading ─── */
@@ -756,7 +758,7 @@ export default function BookingDetailPage() {
                                     {highlights.map((h, i) => (
                                         <li key={i} className="flex items-start gap-2 text-sm text-gray-600 font-medium">
                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5 block" />
-                                            <span className="leading-relaxed">{h}</span>
+                                            <span className="leading-relaxed"><LinkifiedText text={h} /></span>
                                         </li>
                                     ))}
                                 </ul>
@@ -868,7 +870,7 @@ export default function BookingDetailPage() {
                                     </h4>
                                     <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                                         {inclusivesList.map((item, i) => (
-                                            <li key={i}>{item?.text || item}</li>
+                                            <li key={i}><LinkifiedText text={item?.text || item} /></li>
                                         ))}
                                     </ul>
                                 </div>
@@ -880,7 +882,7 @@ export default function BookingDetailPage() {
                                     </h4>
                                     <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                                         {exclusivesList.map((item, i) => (
-                                            <li key={i}>{item?.text || item}</li>
+                                            <li key={i}><LinkifiedText text={item?.text || item} /></li>
                                         ))}
                                     </ul>
                                 </div>
@@ -905,7 +907,7 @@ export default function BookingDetailPage() {
                                     </h4>
                                     <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                                         {whatToBring.map((item, i) => (
-                                            <li key={i}>{item?.text || item}</li>
+                                            <li key={i}><LinkifiedText text={item?.text || item} /></li>
                                         ))}
                                     </ul>
                                 </div>
@@ -917,11 +919,36 @@ export default function BookingDetailPage() {
                                     </h4>
                                     <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                                         {restrictions.map((item, i) => (
-                                            <li key={i}>{item?.text || item}</li>
+                                            <li key={i}><LinkifiedText text={item?.text || item} /></li>
                                         ))}
                                     </ul>
                                 </div>
                             )}
+                        </div>
+                    </motion.div>
+                )}
+
+                {/* Event co-organizers */}
+                {organizers.length > 0 && (
+                    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}
+                        className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
+                        <div className="flex items-center gap-2 mb-4">
+                            <Users className="w-5 h-5 text-emerald-600" />
+                            <h3 className="text-base font-black text-gray-700">Organized in collaboration with</h3>
+                        </div>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                            {organizers.map((organizer, i) => (
+                                <div key={i} className="flex flex-col items-center gap-2">
+                                    {organizer.logo ? (
+                                        <img src={organizer.logo} alt={organizer.name} className="w-12 h-12 object-contain" />
+                                    ) : (
+                                        <div className="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 font-bold text-xl">
+                                            {organizer.name.charAt(0).toUpperCase()}
+                                        </div>
+                                    )}
+                                    <p className="text-xs font-semibold text-gray-700 text-center">{organizer.name}</p>
+                                </div>
+                            ))}
                         </div>
                     </motion.div>
                 )}
@@ -983,7 +1010,7 @@ export default function BookingDetailPage() {
                             {termsAndConditionsList.length > 0 ? (
                                 <ul className="list-disc pl-5 space-y-2">
                                     {termsAndConditionsList.map((term, i) => (
-                                        <li key={i}>{term?.text || term}</li>
+                                        <li key={i}><LinkifiedText text={term?.text || term} /></li>
                                     ))}
                                 </ul>
                             ) : (
