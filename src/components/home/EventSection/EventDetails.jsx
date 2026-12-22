@@ -99,12 +99,13 @@ const CustomSelect = ({ value, onChange, options, placeholder }) => {
 };
 
 /* ——————————— Custom Form Card ——————————— */
-// Positive option amounts are extra charges; negative ones are discounts.
+// Only extra charges are shown on options. Negative amounts (discounts) stay hidden
+// here and appear as "Special Discount" in the payment breakdown instead.
 const ChargeBadge = ({ amount }) => {
   const value = Number(amount) || 0;
-  if (value === 0) return null;
+  if (value <= 0) return null;
   return (
-    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${value > 0 ? 'text-emerald-700 bg-emerald-100' : 'text-sky-700 bg-sky-100'}`}>
+    <span className="text-xs font-bold px-2 py-0.5 rounded-full text-emerald-700 bg-emerald-100">
       {formatExtraCharge(value)}
     </span>
   );
@@ -153,7 +154,7 @@ const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, s
                   }}
                   options={(field.options || []).map(o => ({
                     value: o.value,
-                    label: o.extraCharge ? `${o.value} (${formatExtraCharge(o.extraCharge)})` : o.value
+                    label: Number(o.extraCharge) > 0 ? `${o.value} (${formatExtraCharge(o.extraCharge)})` : o.value
                   }))}
                   placeholder={field.placeholder || `Select ${field.title.toLowerCase()}`} />
               </div>
@@ -784,6 +785,15 @@ const EventDetails = ({ event, loading = false }) => {
     response.slotIndex < bookingSlots && event.customFormFields?.some(field => field.id === response.fieldId)
   );
   const extraChargesTotal = customFormResponses.reduce((sum, response) => sum + (response.extraCharge || 0), 0);
+  // Split per selected option so a checkbox mixing charges and discounts shows both lines.
+  const selectedOptionCharges = customFormResponses.flatMap(response => {
+    const field = event.customFormFields?.find(f => f.id === response.fieldId);
+    if (!field?.options?.length) return [Number(response.extraCharge) || 0];
+    const values = Array.isArray(response.value) ? response.value : [response.value];
+    return values.map(value => Number(field.options.find(o => o.value === value)?.extraCharge) || 0);
+  });
+  const extraChargesAdded = selectedOptionCharges.reduce((sum, amount) => (amount > 0 ? sum + amount : sum), 0);
+  const specialDiscount = selectedOptionCharges.reduce((sum, amount) => (amount < 0 ? sum - amount : sum), 0);
 
   const formattedDate = new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -1652,10 +1662,17 @@ const EventDetails = ({ event, loading = false }) => {
                                   <span className="text-gray-900 whitespace-nowrap">{"\u20B9"}{subtotal.toLocaleString()}</span>
                                 </div>
 
-                                {extraChargesTotal !== 0 && (
+                                {extraChargesAdded > 0 && (
                                   <div className="flex justify-between items-start gap-4 text-gray-700 font-bold text-sm sm:text-base">
-                                    <span className="flex-1">{extraChargesTotal > 0 ? 'Extra Charges' : 'Discount'} (from selections)</span>
-                                    <span className={`${extraChargesTotal > 0 ? 'text-emerald-700' : 'text-sky-700'} whitespace-nowrap`}>{formatExtraCharge(extraChargesTotal)}</span>
+                                    <span className="flex-1">Extra Charges (from selections)</span>
+                                    <span className="text-gray-900 whitespace-nowrap">{formatExtraCharge(extraChargesAdded)}</span>
+                                  </div>
+                                )}
+
+                                {specialDiscount > 0 && (
+                                  <div className="flex justify-between items-start gap-4 text-gray-700 font-bold text-sm sm:text-base">
+                                    <span className="flex-1">Special Discount</span>
+                                    <span className="text-emerald-600 whitespace-nowrap">{formatExtraCharge(-specialDiscount)}</span>
                                   </div>
                                 )}
 
