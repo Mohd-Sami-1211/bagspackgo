@@ -55,6 +55,14 @@ const faqSchema = new mongoose.Schema(
     { _id: false }
 );
 
+const dayItinerarySchema = new mongoose.Schema(
+    {
+        title: { type: String, default: "", trim: true },
+        points: { type: [String], default: [] },
+    },
+    { _id: false }
+);
+
 const eventSchema = new mongoose.Schema(
     {
         // Who created this event
@@ -175,8 +183,15 @@ const eventSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
+        // Flat schedule steps. Multi-day events also keep a flattened copy of
+        // dayItinerary here for passes and booking confirmations.
         itinerary: {
             type: [String],
+            default: [],
+        },
+        // Day-by-day schedule for events longer than one day (offbeat shape).
+        dayItinerary: {
+            type: [dayItinerarySchema],
             default: [],
         },
 

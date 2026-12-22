@@ -16,6 +16,8 @@ import EventSponsorsTab from './EventSponsorsTab';
 import EventOrganizersTab from './EventOrganizersTab';
 import LinkifiedText from '@/components/common/LinkifiedText';
 import { shouldShowAvailableSlots } from '@/lib/eventSlots';
+import { getEventScheduleDays } from '@/lib/eventSchedule';
+import { formatExtraCharge } from '@/lib/eventForm';
 
 const selectStyles = {
     control: (provided, state) => ({
@@ -662,6 +664,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
     const formattedDate = new Date(event.date).toLocaleDateString('en-US', {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
     });
+    const scheduleDays = getEventScheduleDays(event);
 
     const committedSlots = (event.bookedSlots || 0) + (event.reservedSlots || 0);
     const occupancyPercent = event.totalSlots > 0
@@ -1036,7 +1039,32 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                     </CollapsibleSection>
                                 )}
 
-                                {event.itinerary?.length > 0 && (
+                                {scheduleDays ? (
+                                    <CollapsibleSection title="Itinerary" icon={Route} badge={scheduleDays.length + (scheduleDays.length === 1 ? ' day' : ' days')}>
+                                        <ol className="space-y-4 pt-2">
+                                            {scheduleDays.map((day, i) => (
+                                                <li key={i} className="flex items-start gap-4">
+                                                    <span className="min-w-[3.25rem] h-7 px-2 bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-full text-[11px] flex items-center justify-center font-bold flex-shrink-0 shadow-sm">
+                                                        Day {i + 1}
+                                                    </span>
+                                                    <div className="flex-1 pt-0.5">
+                                                        <p className="font-semibold text-neutral-800 text-sm">{day.title || `Day ${i + 1}`}</p>
+                                                        {day.points.length > 0 && (
+                                                            <ul className="mt-1.5 space-y-1">
+                                                                {day.points.map((point, j) => (
+                                                                    <li key={j} className="flex items-start gap-2 text-neutral-700 text-sm">
+                                                                        <span className="mt-2 h-1 w-1 rounded-full bg-emerald-500 flex-shrink-0" />
+                                                                        <span><LinkifiedText text={point} /></span>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        )}
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </CollapsibleSection>
+                                ) : event.itinerary?.length > 0 && (
                                     <CollapsibleSection title="Itinerary" icon={Route} badge={event.itinerary.filter(Boolean).length + ' steps'}>
                                         <ol className="space-y-4 pt-2">
                                             {event.itinerary.filter(Boolean).map((step, i) => (
@@ -1419,10 +1447,10 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                                                     ) : (
                                                                                         <p className="text-sm font-semibold text-neutral-800 break-words">{resp.value || 'N/A'}</p>
                                                                                     )}
-                                                                                    {resp.extraCharge > 0 && (
+                                                                                    {Number(resp.extraCharge) !== 0 && Number.isFinite(Number(resp.extraCharge)) && (
                                                                                         <div className="mt-2">
-                                                                                            <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
-                                                                                                +₹{resp.extraCharge}
+                                                                                            <span className={`inline-block text-[10px] font-bold px-1.5 py-0.5 rounded border ${resp.extraCharge > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-100' : 'text-sky-700 bg-sky-50 border-sky-100'}`}>
+                                                                                                {formatExtraCharge(resp.extraCharge)}
                                                                                             </span>
                                                                                         </div>
                                                                                     )}

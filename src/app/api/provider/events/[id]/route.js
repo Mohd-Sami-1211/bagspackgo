@@ -10,6 +10,7 @@ import { getEventParticipantFields } from '@/lib/eventForm';
 import { shouldShowAvailableSlots } from '@/lib/eventSlots';
 import { revalidatePublicEventSlots } from '@/lib/publicEvent';
 import { sanitizeEventOrganizers } from '@/lib/eventOrganizers';
+import { resolveEventSchedule } from '@/lib/eventSchedule';
 
 /**
  * GET /api/provider/events/[id]
@@ -129,6 +130,7 @@ export async function GET(request, context) {
                 restrictions: event.restrictions,
                 pickupPoints: event.pickupPoints,
                 itinerary: event.itinerary,
+                dayItinerary: event.dayItinerary || [],
                 photographs: event.photographs,
                 poster: event.poster,
                 status: event.status,
@@ -283,13 +285,24 @@ export async function PATCH(request, context) {
         }
 
         // Update array fields
-        const arrayFields = ["highlights", "whatsIncluded", "whatsExcluded", "whatToBring", "restrictions", "itinerary", "photographs", "termsAndConditions"];
+        const arrayFields = ["highlights", "whatsIncluded", "whatsExcluded", "whatToBring", "restrictions", "photographs", "termsAndConditions"];
         for (const field of arrayFields) {
             if (Array.isArray(body[field])) {
                 event[field] = body[field]
                     .filter((item) => typeof item === "string" && item.trim())
                     .map(sanitizeString);
             }
+        }
+
+        // The schedule shape depends on the duration, so re-resolve it when any of them change.
+        if (Array.isArray(body.itinerary) || Array.isArray(body.dayItinerary) || body.duration !== undefined) {
+            const schedule = resolveEventSchedule({
+                itinerary: Array.isArray(body.itinerary) ? body.itinerary : event.itinerary,
+                dayItinerary: Array.isArray(body.dayItinerary) ? body.dayItinerary : event.dayItinerary,
+                duration: event.duration,
+            }, sanitizeString);
+            event.itinerary = schedule.itinerary;
+            event.dayItinerary = schedule.dayItinerary;
         }
 
         // Update sponsors

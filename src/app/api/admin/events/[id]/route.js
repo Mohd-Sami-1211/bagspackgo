@@ -7,6 +7,8 @@ import { sanitizeCustomFormFields } from '@/lib/eventBooking';
 import { getEventParticipantFields } from '@/lib/eventForm';
 import { revalidatePublicEventSlots } from '@/lib/publicEvent';
 import { sanitizeEventOrganizers } from '@/lib/eventOrganizers';
+import { resolveEventSchedule } from '@/lib/eventSchedule';
+import { sanitizeString } from '@/lib/sanitize';
 
 export async function GET(req, context) {
     try {
@@ -74,7 +76,7 @@ export async function PATCH(req, context) {
 
         await dbConnect();
         const body = await req.json();
-        const existingEvent = await Event.findById(id).select('bookedSlots reservedSlots').lean();
+        const existingEvent = await Event.findById(id).select('bookedSlots reservedSlots duration itinerary dayItinerary').lean();
         if (!existingEvent) return NextResponse.json({ success: false, message: 'Event not found' }, { status: 404 });
 
         if (body.totalSlots !== undefined) {
@@ -96,7 +98,7 @@ export async function PATCH(req, context) {
             'title', 'eventType', 'location', 'date', 'duration', 'totalSlots', 'showAvailableSlots',
             'pricePerSlot', 'destination', 'destinationLink', 'about', 'highlights', 
             'whatsIncluded', 'whatsExcluded', 'faqs', 'whatToBring', 'restrictions', 
-            'pickupPoints', 'itinerary', 'termsAndConditions', 'poster', 'photographs',
+            'pickupPoints', 'termsAndConditions', 'poster', 'photographs',
             'visibility', 'applicationFormType', 'sponsors'
         ];
         
@@ -121,6 +123,16 @@ export async function PATCH(req, context) {
         }
         if (Array.isArray(body.customFormFields)) {
             updateData.customFormFields = sanitizeCustomFormFields(body.customFormFields);
+        }
+        // The schedule shape depends on the duration, so re-resolve it when any of them change.
+        if (Array.isArray(body.itinerary) || Array.isArray(body.dayItinerary) || body.duration !== undefined) {
+            const schedule = resolveEventSchedule({
+                itinerary: Array.isArray(body.itinerary) ? body.itinerary : existingEvent.itinerary,
+                dayItinerary: Array.isArray(body.dayItinerary) ? body.dayItinerary : existingEvent.dayItinerary,
+                duration: body.duration ?? existingEvent.duration,
+            }, sanitizeString);
+            updateData.itinerary = schedule.itinerary;
+            updateData.dayItinerary = schedule.dayItinerary;
         }
 
         if (body.action === 'publish') {

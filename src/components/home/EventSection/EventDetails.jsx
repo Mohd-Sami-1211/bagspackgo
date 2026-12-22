@@ -18,9 +18,10 @@ import ProgressiveImage from '@/components/common/ProgressiveImage';
 import { useEventPhotos, useEventSponsors } from '@/lib/useTripCache';
 import { providerProfilePath } from '@/lib/providerSlug';
 import { calculateEventFees, eventAppliesPlatformFee } from '@/lib/eventFees';
+import { getEventScheduleDays } from '@/lib/eventSchedule';
 import LinkifiedText from '@/components/common/LinkifiedText';
 import { stripTextLinks } from '@/lib/textLinks';
-import { EVENT_PARTICIPANT_FIELDS, getEventParticipantFields } from '@/lib/eventForm';
+import { EVENT_PARTICIPANT_FIELDS, formatExtraCharge, getEventParticipantFields } from '@/lib/eventForm';
 import { getEventSlotShortageMessage, getEventSlotsLabel, isEventSoldOut, MAX_EVENT_SLOTS_PER_BOOKING, shouldShowAvailableSlots } from '@/lib/eventSlots';
 
 function loadEventPaymentGateway() {
@@ -98,6 +99,17 @@ const CustomSelect = ({ value, onChange, options, placeholder }) => {
 };
 
 /* ——————————— Custom Form Card ——————————— */
+// Positive option amounts are extra charges; negative ones are discounts.
+const ChargeBadge = ({ amount }) => {
+  const value = Number(amount) || 0;
+  if (value === 0) return null;
+  return (
+    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${value > 0 ? 'text-emerald-700 bg-emerald-100' : 'text-sky-700 bg-sky-100'}`}>
+      {formatExtraCharge(value)}
+    </span>
+  );
+};
+
 const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, slotIndex }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -141,7 +153,7 @@ const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, s
                   }}
                   options={(field.options || []).map(o => ({
                     value: o.value,
-                    label: o.extraCharge > 0 ? `${o.value} (+₹${o.extraCharge})` : o.value
+                    label: o.extraCharge ? `${o.value} (${formatExtraCharge(o.extraCharge)})` : o.value
                   }))}
                   placeholder={field.placeholder || `Select ${field.title.toLowerCase()}`} />
               </div>
@@ -155,7 +167,7 @@ const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, s
                       onChange={() => handleCustomFormChange(slotIndex, field, opt.value, opt.extraCharge || 0)}
                       className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500" />
                     <span className="text-sm font-medium text-gray-700 flex-1">{opt.value}</span>
-                    {opt.extraCharge > 0 && <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">+₹{opt.extraCharge}</span>}
+                    <ChargeBadge amount={opt.extraCharge} />
                   </label>
                 ))}
               </div>
@@ -176,7 +188,7 @@ const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, s
                         }}
                         className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500" />
                       <span className="text-sm font-medium text-gray-700 flex-1">{opt.value}</span>
-                      {opt.extraCharge > 0 && <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">+₹{opt.extraCharge}</span>}
+                      <ChargeBadge amount={opt.extraCharge} />
                     </label>
                   );
                 })}
@@ -226,6 +238,62 @@ const CustomFormCard = ({ event, formData, formErrors, handleCustomFormChange, s
           </div>
         );
       })}
+    </div>
+  );
+};
+
+// Day-by-day schedule for multi-day events, laid out like the offbeat itinerary:
+// day tabs (a sidebar on desktop, a scrolling row on mobile) and the chosen day's points.
+const EventDaySchedule = ({ days }) => {
+  const [activeDay, setActiveDay] = useState(0);
+  const day = days[Math.min(activeDay, days.length - 1)];
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:grid lg:grid-cols-[230px_1fr]">
+      <div className="flex gap-2 overflow-x-auto border-b border-gray-100 bg-emerald-50/60 p-3 lg:flex-col lg:border-b-0 lg:border-r lg:p-4">
+        {days.map((item, index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={(e) => {
+              setActiveDay(index);
+              e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }}
+            className={`min-w-40 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${activeDay === index ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-white/80'}`}
+          >
+            <span className="text-[10px] font-bold uppercase tracking-[.18em] opacity-70">Day {index + 1}</span>
+            <span className="mt-1 block truncate text-sm font-bold">{item.title || `Day ${index + 1} plan`}</span>
+          </button>
+        ))}
+      </div>
+      <div className="min-h-64 p-5 sm:p-7">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeDay}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.25 }}
+          >
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-emerald-700">
+              <Calendar className="h-4 w-4" /> Day {activeDay + 1}
+            </p>
+            <h3 className="mt-2 text-xl sm:text-2xl font-bold text-gray-900">{day.title || `Day ${activeDay + 1} plan`}</h3>
+            {day.points.length > 0 ? (
+              <ul className="mt-5 space-y-3.5">
+                {day.points.map((point, index) => (
+                  <li key={index} className="flex items-start gap-3 text-sm sm:text-base leading-6 text-gray-700">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                    <span><LinkifiedText text={point} /></span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-5 text-sm text-gray-500">Details for this day will be updated soon.</p>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 };
@@ -727,6 +795,7 @@ const EventDetails = ({ event, loading = false }) => {
   const validRestrictions = event.restrictions?.filter(i => i && typeof i === 'string' && i.trim().length > 0) || [];
   const validTerms = event.termsAndConditions?.filter(i => i && typeof i === 'string' && i.trim().length > 0) || [];
   const validItinerary = event.itinerary?.filter(i => i && typeof i === 'string' && i.trim().length > 0) || [];
+  const scheduleDays = getEventScheduleDays(event);
   const validFaqs = event.faqs?.filter(f => f?.question?.trim() && f?.answer?.trim()) || [];
 
   const selectedPickupObj = event.pickupPoints?.find(p => p.location === selectedPickup);
@@ -809,7 +878,8 @@ const EventDetails = ({ event, loading = false }) => {
 
   // Payment Calculations
   const subtotal = (event.price || 0) * bookingSlots;
-  const baseForFees = subtotal + extraChargesTotal;
+  // Discount options can outweigh the ticket price; never charge below zero.
+  const baseForFees = Math.max(0, subtotal + extraChargesTotal);
   const {
     platformFeeApplied, platformFee, gatewayFee, gstOnGateway, totalFees, totalPayable,
   } = calculateEventFees(baseForFees, { applyPlatformFee: eventAppliesPlatformFee(event) });
@@ -1582,10 +1652,10 @@ const EventDetails = ({ event, loading = false }) => {
                                   <span className="text-gray-900 whitespace-nowrap">{"\u20B9"}{subtotal.toLocaleString()}</span>
                                 </div>
 
-                                {extraChargesTotal > 0 && (
+                                {extraChargesTotal !== 0 && (
                                   <div className="flex justify-between items-start gap-4 text-gray-700 font-bold text-sm sm:text-base">
-                                    <span className="flex-1">Extra Charges (from selections)</span>
-                                    <span className="text-emerald-700 whitespace-nowrap">+{"\u20B9"}{extraChargesTotal.toLocaleString()}</span>
+                                    <span className="flex-1">{extraChargesTotal > 0 ? 'Extra Charges' : 'Discount'} (from selections)</span>
+                                    <span className={`${extraChargesTotal > 0 ? 'text-emerald-700' : 'text-sky-700'} whitespace-nowrap`}>{formatExtraCharge(extraChargesTotal)}</span>
                                   </div>
                                 )}
 
@@ -2163,7 +2233,9 @@ const EventDetails = ({ event, loading = false }) => {
             <div className="space-y-6">
               <h2 className="text-lg sm:text-xl font-bold text-emerald-600 mb-2 border-b-2 border-gray-50 pb-2">Event Schedule</h2>
 
-              {validItinerary.length > 0 ? (
+              {scheduleDays ? (
+                <EventDaySchedule days={scheduleDays} />
+              ) : validItinerary.length > 0 ? (
                 <div className="relative pl-6 border-l-2 border-gray-200 space-y-6 py-4">
                   {validItinerary.map((step, i) => (
                     <div key={i} className="relative">

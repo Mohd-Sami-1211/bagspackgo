@@ -297,6 +297,91 @@ function NumberedSlotInput({ label, slots, onAdd, onRemove, onChange, placeholde
   );
 }
 
+// Day-wise schedule editor for multi-day events (mirrors the offbeat itinerary editor).
+// Always renders exactly `dayCount` days; entries beyond that stay in state but aren't shown or saved.
+function DayScheduleInput({ days, dayCount, onChange, legacyStepCount = 0 }) {
+  const visibleDays = Array.from({ length: dayCount }, (_, i) => days[i] || { title: '', points: [''] });
+  const hasContent = visibleDays.some(d => d.title?.trim() || (d.points || []).some(p => p?.trim()));
+
+  const updateDay = (dayIndex, patch) => {
+    const next = Array.from({ length: Math.max(days.length, dayCount) }, (_, i) => days[i] || { title: '', points: [''] });
+    next[dayIndex] = { ...next[dayIndex], ...patch };
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="block text-sm font-semibold text-neutral-700">Event Schedule (Day by Day)</label>
+        <p className="text-xs text-neutral-500 mt-1">
+          One card per day of the event. Change the event duration to add or remove days.
+        </p>
+      </div>
+
+      {!hasContent && legacyStepCount > 0 && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          This event has a step-by-step schedule ({legacyStepCount} {legacyStepCount === 1 ? 'step' : 'steps'}). It will keep showing until you fill in the day-wise schedule below.
+        </div>
+      )}
+
+      {visibleDays.map((day, dayIndex) => {
+        const points = day.points?.length ? day.points : [''];
+        return (
+          <div key={dayIndex} className="p-4 sm:p-5 bg-neutral-50 rounded-2xl border border-neutral-200 space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="px-3 py-1 bg-emerald-600 text-white rounded-full text-xs font-bold flex-shrink-0">
+                Day {dayIndex + 1}
+              </span>
+              <input
+                type="text"
+                value={day.title || ''}
+                onChange={(e) => updateDay(dayIndex, { title: e.target.value })}
+                placeholder="Day title (e.g. Arrival & Practice Runs)"
+                maxLength={200}
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-neutral-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm font-medium"
+              />
+            </div>
+
+            <div className="space-y-2 pl-1 sm:pl-2">
+              {points.map((point, pointIndex) => (
+                <div key={pointIndex} className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
+                  <LinkableInput
+                    value={point}
+                    onValueChange={(value) => {
+                      const nextPoints = [...points];
+                      nextPoints[pointIndex] = value;
+                      updateDay(dayIndex, { points: nextPoints });
+                    }}
+                    placeholder="What happens on this day..."
+                    className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm"
+                  />
+                  {points.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => updateDay(dayIndex, { points: points.filter((_, i) => i !== pointIndex) })}
+                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => updateDay(dayIndex, { points: [...points, ''] })}
+                className="flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 text-sm font-semibold mt-1"
+              >
+                <Plus className="w-4 h-4" /> Add Point
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── Main component ──
 
 const DRAFT_KEY = 'hostEvent_draft';
@@ -340,6 +425,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
     includePickup: true,
     pickupPoints: [{ location: '', link: '', time: '' }],
     itinerary: ['', '', ''],
+    dayItinerary: [],
     photographs: [],
     termsAndConditions: [''],
     organizers: [],
@@ -383,6 +469,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
         includePickup: initialData.includePickup !== undefined ? initialData.includePickup : true,
         pickupPoints: initialData.pickupPoints?.length ? initialData.pickupPoints : [{ location: '', link: '', time: '' }],
         itinerary: initialData.itinerary?.length ? initialData.itinerary : ['', '', ''],
+        dayItinerary: (initialData.dayItinerary || []).map(d => ({ title: d.title || '', points: d.points?.length ? d.points : [''] })),
         photographs: initialData.photographs || [],
         termsAndConditions: initialData.termsAndConditions?.length ? initialData.termsAndConditions : [''],
         organizers: (initialData.organizers || []).map(o => ({ _id: o._id, name: o.name || '', logo: o.logo || '' })),
@@ -851,6 +938,9 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
         includePickup: formData.includePickup,
         pickupPoints: formData.includePickup ? formData.pickupPoints.filter(p => p.location.trim()) : [],
         itinerary: formData.itinerary.filter(s => s.trim()),
+        dayItinerary: formData.duration > 1
+          ? formData.dayItinerary.slice(0, formData.duration).map(d => ({ title: (d?.title || '').trim(), points: (d?.points || []).filter(p => p?.trim()) }))
+          : [],
         photographs: formData.photographs,
         termsAndConditions: formData.termsAndConditions.filter(t => t.trim()),
         organizers: formData.organizers
@@ -980,7 +1070,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                     faqs: [{ question: '', answer: '' }, { question: '', answer: '' }, { question: '', answer: '' }],
                     whatToBring: [''], restrictions: [''],
                     includePickup: true, pickupPoints: [{ location: '', link: '', time: '' }],
-                    itinerary: ['', '', ''], photographs: [], termsAndConditions: [''], organizers: [], sponsors: [], poster: null, visibility: 'public', participantFields: getEventParticipantFields(), customFormFields: []
+                    itinerary: ['', '', ''], dayItinerary: [], photographs: [], termsAndConditions: [''], organizers: [], sponsors: [], poster: null, visibility: 'public', participantFields: getEventParticipantFields(), customFormFields: []
                   });
                   setActiveSection(0);
                   setAcceptedTerms(false);
@@ -1531,14 +1621,23 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                       ))}
                     </div>
 
-                    <NumberedSlotInput
-                      label="Event Schedule (Step by Step)"
-                      slots={formData.itinerary}
-                      onAdd={() => addArrayField('itinerary')}
-                      onRemove={(index) => removeArrayField('itinerary', index)}
-                      onChange={(index, value) => handleArrayField('itinerary', index, value)}
-                      placeholder="Describe this step of the schedule..."
-                    />
+                    {formData.duration > 1 ? (
+                      <DayScheduleInput
+                        days={formData.dayItinerary || []}
+                        dayCount={formData.duration}
+                        onChange={(days) => setFormData(prev => ({ ...prev, dayItinerary: days }))}
+                        legacyStepCount={formData.itinerary.filter(s => s.trim()).length}
+                      />
+                    ) : (
+                      <NumberedSlotInput
+                        label="Event Schedule (Step by Step)"
+                        slots={formData.itinerary}
+                        onAdd={() => addArrayField('itinerary')}
+                        onRemove={(index) => removeArrayField('itinerary', index)}
+                        onChange={(index, value) => handleArrayField('itinerary', index, value)}
+                        placeholder="Describe this step of the schedule..."
+                      />
+                    )}
                   </div>
                 )}
 
@@ -1704,6 +1803,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                                 {['dropdown', 'multiple_choice', 'checkbox'].includes(field.type) && (
                                   <div className="space-y-3 mb-5 mt-4">
                                     <label className="block text-sm font-semibold text-neutral-700">Options</label>
+                                    <p className="text-xs text-neutral-500 -mt-1">Amount is added to the booking total when the option is chosen. Enter a negative amount (e.g. -500) to give a discount.</p>
                                     {field.options.map((opt, oIdx) => (
                                       <div key={oIdx} className="flex items-center gap-2 sm:gap-3">
                                         <input type="text" value={opt.value || ''}
@@ -1711,8 +1811,8 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                                           placeholder="Option text" className="flex-1 px-3 py-2 rounded-xl border border-neutral-200 text-sm focus:ring-1 focus:ring-emerald-500 outline-none min-w-0" required />
                                         <div className="relative flex-shrink-0">
                                           <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400 text-xs">{"\u20B9"}</span>
-                                          <input type="number" value={opt.extraCharge || 0}
-                                            onChange={(e) => { const s = [...formData.customFormFields]; s[fIndex].options[oIdx].extraCharge = parseInt(e.target.value) || 0; setFormData(prev => ({ ...prev, customFormFields: s })); }}
+                                          <input type="number" step="any" value={opt.extraCharge ?? ''} title="Extra charge for this option. Use a negative amount (e.g. -500) for a discount."
+                                            onChange={(e) => { const raw = e.target.value; const s = [...formData.customFormFields]; s[fIndex].options[oIdx].extraCharge = raw === '' ? '' : (Number.isFinite(Number(raw)) ? Number(raw) : 0); setFormData(prev => ({ ...prev, customFormFields: s })); }}
                                             placeholder="0" className="w-24 sm:w-28 pl-6 pr-2 py-2 rounded-xl border border-neutral-200 text-sm focus:ring-1 focus:ring-emerald-500 outline-none" />
                                         </div>
                                         {field.options.length > 1 && (
