@@ -46,6 +46,31 @@ export default function AdminProviderDetailPage() {
         } catch { alert('Action failed'); }
     };
 
+    const togglePlatformFee = async (eventId, applyPlatformFee) => {
+        const setFee = (value) => setProvider(p => ({
+            ...p,
+            events: p.events.map(e => e._id === eventId ? { ...e, applyPlatformFee: value } : e),
+        }));
+        setFee(applyPlatformFee);
+        setActionLoading(`fee-${eventId}`);
+        try {
+            const res = await fetch(`/api/admin/events/${eventId}`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ applyPlatformFee }),
+            });
+            const data = await res.json();
+            if (!data.success) {
+                setFee(!applyPlatformFee);
+                alert(data.message || 'Could not update the platform fee');
+            }
+        } catch {
+            setFee(!applyPlatformFee);
+            alert('Could not update the platform fee');
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
     const removeProvider = async () => {
         if (!confirm('CRITICAL: Permanently delete this provider? This cannot be undone.')) return;
         try {
@@ -413,7 +438,20 @@ export default function AdminProviderDetailPage() {
                                         <span>{ev.bookedSlots || 0}/{ev.totalSlots || 0} slots</span>
                                     </p>
                                 </div>
-                                <div className="flex items-center gap-3 shrink-0" onClick={e => e.stopPropagation()}>
+                                <div className="flex flex-wrap items-center gap-3 shrink-0" onClick={e => e.stopPropagation()}>
+                                    <label
+                                        title="Add the 3% platform fee to this event's checkout total"
+                                        className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${actionLoading === `fee-${ev._id}` ? 'cursor-wait opacity-60' : 'cursor-pointer'} ${ev.applyPlatformFee !== false ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-gray-700 text-gray-400 hover:border-gray-600'}`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            className="h-3.5 w-3.5 accent-emerald-500"
+                                            checked={ev.applyPlatformFee !== false}
+                                            disabled={actionLoading === `fee-${ev._id}`}
+                                            onChange={(e) => togglePlatformFee(ev._id, e.target.checked)}
+                                        />
+                                        Platform fee (3%)
+                                    </label>
                                     <span className="text-sm font-bold text-white mr-2">{fmt(ev.pricePerSlot)}<span className="text-gray-500 text-xs font-normal">/slot</span></span>
                                     <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider ${ev.status === 'published' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-gray-700 text-gray-400'}`}>
                                         {ev.status}

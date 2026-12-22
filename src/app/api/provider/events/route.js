@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { Guide } from "@/models/guide.model";
 import { Event } from "@/models/event.model";
 import { sanitizeString } from "@/lib/sanitize";
+import { sanitizeEventOrganizers } from "@/lib/eventOrganizers";
 import { sanitizeCustomFormFields } from '@/lib/eventBooking';
 import { getEventParticipantFields } from '@/lib/eventForm';
 
@@ -262,6 +263,7 @@ export async function POST(request) {
             photographs: body.photographs || [],
             termsAndConditions: termsAndConditions.map(sanitizeString),
             sponsors,
+            organizers: sanitizeEventOrganizers(body.organizers),
             poster: body.poster || "",
             status: body.status === "draft" ? "draft" : "published",
             visibility: body.visibility === "private" ? "private" : "public",

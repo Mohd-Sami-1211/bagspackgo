@@ -225,7 +225,7 @@ export async function POST(req) {
             _id: event,
             status: 'published',
             date: { $gte: new Date() },
-        }).select('guide totalSlots bookedSlots reservedSlots showAvailableSlots showTotalSlots pricePerSlot pickupPoints includePickup participantFields applicationFormType customFormFields');
+        }).select('guide totalSlots bookedSlots reservedSlots showAvailableSlots showTotalSlots pricePerSlot applyPlatformFee pickupPoints includePickup participantFields applicationFormType customFormFields');
         if (!eventDoc) {
             return NextResponse.json({ success: false, message: 'This event is no longer available for booking.' }, { status: 404 });
         }
@@ -293,6 +293,11 @@ export async function POST(req) {
                     selectedPickup: normalizedPickup,
                     customFormResponses: quote.customFormResponses,
                     extraChargesTotal: quote.extraChargesTotal,
+                    subtotal: quote.subtotal,
+                    platformFee: quote.platformFee,
+                    gatewayFee: quote.gatewayFee,
+                    gstOnGateway: quote.gstOnGateway,
+                    totalFees: quote.totalFees,
                     expiresAt: isFree ? null : new Date(now.getTime() + EVENT_CHECKOUT_HOLD_MS),
                     confirmedAt: isFree ? now : null,
                     status: isFree ? 'confirmed' : 'pending',

@@ -1,5 +1,6 @@
 // Shared URL, metadata, and structured-data rules.
 import { isEventSoldOut } from './eventSlots.js';
+import { stripTextLinks } from './textLinks.js';
 
 export const SITE_URL = 'https://www.bagspackgo.com';
 export const SITE_NAME = 'Bagspackgo';
@@ -10,7 +11,7 @@ export function absoluteUrl(path = '/') {
   return new URL(path, SITE_URL + '/').toString();
 }
 export function plainText(value = '', limit = 160) {
-  const text = String(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = stripTextLinks(String(value)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   return text.length > limit ? text.slice(0, limit - 1).trimEnd() + '…' : text;
 }
 export function jsonLd(value) {

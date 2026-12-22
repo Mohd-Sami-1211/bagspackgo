@@ -1,4 +1,5 @@
 'use client';
+import LinkifiedText from '@/components/common/LinkifiedText';
 import { useEffect, useState, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
@@ -136,6 +137,7 @@ function EventPassContent() {
     const restrictions = booking.restrictions || [];
     const itinerary = booking.itinerary || [];
     const sponsors = booking.sponsors || [];
+    const organizers = (booking.organizers || []).filter(o => o?.name);
     const poster = booking.poster || booking.image || '';
     const pickupPoints = booking.pickupPoints || [];
 
@@ -152,7 +154,7 @@ function EventPassContent() {
         items.length > 0 ? (
             <ul className="list-disc pl-4 space-y-1.5" style={fontStyle}>
                 {items.map((item, i) => (
-                    <li key={i} className="leading-relaxed">{typeof item === 'object' ? (item.text || item.label || JSON.stringify(item)) : item}</li>
+                    <li key={i} className="leading-relaxed"><LinkifiedText text={typeof item === 'object' ? (item.text || item.label || JSON.stringify(item)) : item} /></li>
                 ))}
             </ul>
         ) : (
@@ -246,6 +248,25 @@ function EventPassContent() {
                                     ) : companyName}
                                 </h2>
                             </div>
+                            {organizers.length > 0 && (
+                                <div className="mt-3">
+                                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-widest mb-1.5 md:text-right" style={fontStyle}>In collaboration with</p>
+                                    <div className="flex flex-wrap md:justify-end gap-1.5">
+                                        {organizers.map((organizer, i) => (
+                                            <span key={i} className="flex items-center gap-1.5 rounded-full border border-emerald-100 bg-white py-0.5 pl-0.5 pr-2.5">
+                                                <span className="w-6 h-6 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center shrink-0">
+                                                    {organizer.logo ? (
+                                                        <img src={organizer.logo} alt="" className="w-full h-full object-contain" />
+                                                    ) : (
+                                                        <span className="text-[9px] font-black text-emerald-700">{organizer.name.charAt(0).toUpperCase()}</span>
+                                                    )}
+                                                </span>
+                                                <span className="text-[11px] font-bold text-gray-800" style={fontStyle}>{organizer.name}</span>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                             <div className="flex flex-col md:items-end gap-1 mt-3">
                                 {booking?.providerPhone && (
                                     <p className="text-[10px] sm:text-xs font-bold text-gray-600 flex items-center gap-1.5" style={fontStyle}>
@@ -443,7 +464,7 @@ function EventPassContent() {
                             <SectionHeader icon={List} title="Itinerary" />
                             <ul className="list-disc pl-4 space-y-1.5" style={fontStyle}>
                                 {itinerary.map((item, i) => (
-                                    <li key={i} className="leading-relaxed">{typeof item === 'object' ? (item.text || JSON.stringify(item)) : item}</li>
+                                    <li key={i} className="leading-relaxed"><LinkifiedText text={typeof item === 'object' ? (item.text || JSON.stringify(item)) : item} /></li>
                                 ))}
                             </ul>
                         </div>
@@ -509,7 +530,7 @@ function EventPassContent() {
                             {booking?.termsAndConditions?.length > 0 ? (
                                 <ul className="list-disc pl-4 space-y-2" style={fontStyle}>
                                     {booking.termsAndConditions.map((tc, index) => (
-                                        <li key={index} className="leading-relaxed">{tc}</li>
+                                        <li key={index} className="leading-relaxed"><LinkifiedText text={tc} /></li>
                                     ))}
                                 </ul>
                             ) : (

@@ -80,7 +80,7 @@ export async function GET(req, context) {
                 .select('user event bookingDate amountPaid slots paymentId orderId contactDetails participants selectedPickup status createdAt')
                 .populate({
                     path: 'event',
-                    select: 'title eventType date duration location destination destinationLink pricePerSlot guide highlights whatsIncluded whatsExcluded whatToBring restrictions includePickup pickupPoints itinerary termsAndConditions sponsors status',
+                    select: 'title eventType date duration location destination destinationLink pricePerSlot guide highlights whatsIncluded whatsExcluded whatToBring restrictions includePickup pickupPoints itinerary termsAndConditions sponsors organizers status',
                     populate: { path: 'guide', select: 'companyName username name email phone profileImage' }
                 })
                 .lean();
@@ -134,6 +134,7 @@ export async function GET(req, context) {
                     whatsIncluded: e.whatsIncluded || [],
                     whatsExcluded: e.whatsExcluded || [],
                     sponsors: e.sponsors || [],
+                    organizers: (e.organizers || []).filter(o => o?.name).map(o => ({ name: o.name, logo: o.logo || '' })),
                     whatToBring: e.whatToBring || [],
                     restrictions: e.restrictions || [],
                     includePickup: e.includePickup !== false,

@@ -10,9 +10,11 @@ import {
     FileText, UserCheck, ScanLine, MessageSquare, Plus, Minus,
     PlayCircle, Route, Phone, Share2, Mail, ExternalLink,
     CheckCircle2, Image as ImageIcon, Copy, Send, Check, X,
-    Sparkles, TrendingUp, Camera, FlipHorizontal, Keyboard, Search
+    Sparkles, TrendingUp, Camera, FlipHorizontal, Keyboard, Search, Handshake
 } from 'lucide-react';
 import EventSponsorsTab from './EventSponsorsTab';
+import EventOrganizersTab from './EventOrganizersTab';
+import LinkifiedText from '@/components/common/LinkifiedText';
 import { shouldShowAvailableSlots } from '@/lib/eventSlots';
 
 const selectStyles = {
@@ -595,16 +597,19 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
             { key: 'details', label: 'Details', icon: FileText },
             { key: 'guests', label: 'Guests', icon: Users },
             { key: 'scanner', label: 'Scanner', icon: ScanLine },
+            { key: 'organizers', label: 'Organizers', icon: Handshake },
             { key: 'sponsors', label: 'Sponsors', icon: Star },
         ],
         upcoming: [
             { key: 'details', label: 'Details', icon: FileText },
+            { key: 'organizers', label: 'Organizers', icon: Handshake },
             { key: 'sponsors', label: 'Sponsors', icon: Star },
         ],
         past: [
             { key: 'details', label: 'Details', icon: FileText },
             { key: 'guests', label: 'Guests', icon: Users },
             { key: 'reviews', label: 'Reviews', icon: MessageSquare },
+            { key: 'organizers', label: 'Organizers', icon: Handshake },
             { key: 'sponsors', label: 'Sponsors', icon: Star },
         ],
     };
@@ -943,7 +948,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                 ) : (
                                     <p className="text-neutral-600 leading-relaxed whitespace-pre-wrap break-words overflow-wrap-anywhere text-sm [overflow-wrap:anywhere]"
                                        style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
-                                        {event.about}
+                                        <LinkifiedText text={event.about} />
                                     </p>
                                 )}
                             </div>
@@ -969,7 +974,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                             className="flex-1 px-3 py-1 rounded-lg border border-neutral-200 text-sm focus:ring-1 focus:ring-emerald-400"
                                                         />
                                                     ) : (
-                                                        <span className="text-neutral-700 text-sm">{h}</span>
+                                                        <span className="text-neutral-700 text-sm"><LinkifiedText text={h} /></span>
                                                     )}
                                                 </li>
                                             ))}
@@ -996,7 +1001,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                             className="flex-1 px-3 py-1 rounded-lg border border-neutral-200 text-sm focus:ring-1 focus:ring-emerald-400"
                                                         />
                                                     ) : (
-                                                        <span className="text-neutral-700 text-sm">{w}</span>
+                                                        <span className="text-neutral-700 text-sm"><LinkifiedText text={w} /></span>
                                                     )}
                                                 </li>
                                             ))}
@@ -1023,7 +1028,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                             className="flex-1 px-3 py-1 rounded-lg border border-neutral-200 text-sm focus:ring-1 focus:ring-emerald-400"
                                                         />
                                                     ) : (
-                                                        <span className="text-neutral-700 text-sm">{w}</span>
+                                                        <span className="text-neutral-700 text-sm"><LinkifiedText text={w} /></span>
                                                     )}
                                                 </li>
                                             ))}
@@ -1040,7 +1045,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                         {i + 1}
                                                     </span>
                                                     <div className="flex-1 pt-0.5">
-                                                        <span className="text-neutral-700 text-sm">{step}</span>
+                                                        <span className="text-neutral-700 text-sm"><LinkifiedText text={step} /></span>
                                                         {i < event.itinerary.filter(Boolean).length - 1 && (
                                                             <div className="w-px h-4 bg-neutral-200 ml-3.5 mt-2" />
                                                         )}
@@ -1080,7 +1085,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                             {event.faqs.map((faq, i) => (
                                                 <div key={i} className="border-b border-neutral-100 pb-4 last:border-0 last:pb-0">
                                                     <p className="font-semibold text-neutral-800 text-sm mb-1.5">Q: {faq.question}</p>
-                                                    <p className="text-neutral-600 text-sm leading-relaxed">A: {faq.answer}</p>
+                                                    <p className="text-neutral-600 text-sm leading-relaxed">A: <LinkifiedText text={faq.answer} /></p>
                                                 </div>
                                             ))}
                                         </div>
@@ -1093,7 +1098,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                             {event.whatToBring.map((item, i) => (
                                                 <li key={i} className="flex items-center gap-2 text-neutral-700 text-sm">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                                                    {item}
+                                                    <span><LinkifiedText text={item} /></span>
                                                 </li>
                                             ))}
                                         </ul>
@@ -1133,7 +1138,7 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                                                     <span className="w-6 h-6 bg-emerald-100 text-emerald-700 rounded-full text-xs flex items-center justify-center font-bold flex-shrink-0 mt-0.5">
                                                         {i + 1}
                                                     </span>
-                                                    <span className="text-neutral-700 text-sm leading-relaxed">{tc}</span>
+                                                    <span className="text-neutral-700 text-sm leading-relaxed"><LinkifiedText text={tc} /></span>
                                                 </li>
                                             ))}
                                         </ol>
@@ -1781,6 +1786,11 @@ export default function EventDetailView({ eventId, adminMode = false, providerId
                     {/* ─────────── SPONSORS TAB ─────────── */}
                     {activeTab === 'sponsors' && (
                         <EventSponsorsTab eventId={eventId} initialSponsors={event?.sponsors || []} />
+                    )}
+
+                    {/* ─────────── ORGANIZERS TAB ─────────── */}
+                    {activeTab === 'organizers' && (
+                        <EventOrganizersTab eventId={eventId} initialOrganizers={event?.organizers || []} adminMode={adminMode} />
                     )}
                 </AnimatePresence>
             </div>

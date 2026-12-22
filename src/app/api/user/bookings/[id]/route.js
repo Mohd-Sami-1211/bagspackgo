@@ -21,7 +21,7 @@ const EVENT_DETAIL_FIELDS = [
     'title', 'eventType', 'date', 'duration', 'location', 'destination',
     'destinationLink', 'pricePerSlot', 'guide', 'highlights', 'whatsIncluded',
     'whatsExcluded', 'whatToBring', 'restrictions', 'includePickup',
-    'pickupPoints', 'itinerary', 'termsAndConditions', 'sponsors', 'status',
+    'pickupPoints', 'itinerary', 'termsAndConditions', 'sponsors', 'organizers', 'status',
 ].join(' ');
 
 const cleanList = (value) => Array.isArray(value) ? value : [];
@@ -119,7 +119,9 @@ export async function GET(request, context) {
                 inclusivesList: cleanList(event.whatsIncluded), exclusivesList: cleanList(event.whatsExcluded),
                 whatToBring: cleanList(event.whatToBring), restrictions: cleanList(event.restrictions),
                 itinerary: cleanList(event.itinerary), termsAndConditions: cleanList(event.termsAndConditions),
-                sponsors: cleanList(event.sponsors), poster: `/api/events/${event._id.toString()}/poster`,
+                sponsors: cleanList(event.sponsors),
+                organizers: cleanList(event.organizers).filter(o => o?.name).map(o => ({ name: o.name, logo: o.logo || '' })),
+                poster: `/api/events/${event._id.toString()}/poster`,
                 passUrl: `/user/event/pass/${eventBooking._id.toString()}`,
             };
         } else {

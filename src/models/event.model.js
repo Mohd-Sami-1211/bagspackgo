@@ -38,6 +38,15 @@ const sponsorSchema = new mongoose.Schema(
     { _id: true }
 );
 
+// Co-organizers shown next to the hosting provider on the event page and passes.
+const organizerSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true, maxlength: 120 },
+        logo: { type: String, default: "" }, // Base64 or URL
+    },
+    { _id: true }
+);
+
 const faqSchema = new mongoose.Schema(
     {
         question: { type: String, required: true, trim: true },
@@ -187,6 +196,18 @@ const eventSchema = new mongoose.Schema(
         sponsors: {
             type: [sponsorSchema],
             default: [],
+        },
+
+        // Organizers — optional co-organizers alongside the hosting provider
+        organizers: {
+            type: [organizerSchema],
+            default: [],
+        },
+
+        // Admin-only: whether the 3% platform fee is added at checkout
+        applyPlatformFee: {
+            type: Boolean,
+            default: true,
         },
 
         // Poster (Step 8) — stored as base64 data URL or cloud URL

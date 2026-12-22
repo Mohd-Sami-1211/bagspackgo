@@ -6,6 +6,7 @@ import { getCurrentAdmin } from '@/lib/adminAuth';
 import { sanitizeCustomFormFields } from '@/lib/eventBooking';
 import { getEventParticipantFields } from '@/lib/eventForm';
 import { revalidatePublicEventSlots } from '@/lib/publicEvent';
+import { sanitizeEventOrganizers } from '@/lib/eventOrganizers';
 
 export async function GET(req, context) {
     try {
@@ -106,6 +107,15 @@ export async function PATCH(req, context) {
         if (body.showAvailableSlots !== undefined && typeof body.showAvailableSlots !== 'boolean') {
             return NextResponse.json({ success: false, message: 'Choose whether to show the available slot count.' }, { status: 400 });
         }
+        if (body.applyPlatformFee !== undefined) {
+            if (typeof body.applyPlatformFee !== 'boolean') {
+                return NextResponse.json({ success: false, message: 'Choose whether this event charges the platform fee.' }, { status: 400 });
+            }
+            updateData.applyPlatformFee = body.applyPlatformFee;
+        }
+        if (Array.isArray(body.organizers)) {
+            updateData.organizers = sanitizeEventOrganizers(body.organizers);
+        }
         if (Array.isArray(body.participantFields)) {
             updateData.participantFields = getEventParticipantFields(body.participantFields);
         }
@@ -133,7 +143,8 @@ export async function PATCH(req, context) {
                 message: 'Slots changed while updating. Refresh the event and try again.',
             }, { status: 409 });
         }
-        if (body.showAvailableSlots !== undefined || body.totalSlots !== undefined || body.action === 'publish') {
+        if (body.showAvailableSlots !== undefined || body.totalSlots !== undefined || body.action === 'publish'
+            || body.applyPlatformFee !== undefined || Array.isArray(body.organizers)) {
             revalidatePublicEventSlots();
         }
         return NextResponse.json({ 

@@ -28,6 +28,8 @@ import {
   X
 } from 'lucide-react';
 import { compressImage, fetchWithRetry } from '@/lib/imageCompression';
+import OrganizerFields, { emptyOrganizer, MAX_ORGANIZERS } from './OrganizerFields';
+import LinkableInput from '@/components/common/LinkableInput';
 import { EVENT_PARTICIPANT_FIELDS, getEventParticipantFields } from '@/lib/eventForm';
 import { shouldShowAvailableSlots } from '@/lib/eventSlots';
 
@@ -226,12 +228,11 @@ function SlotInput({ label, slots, onAdd, onRemove, onChange, placeholder, requi
       <div className="space-y-3">
         {slots.map((slot, index) => (
           <div key={index} className="flex items-center gap-2 sm:gap-3">
-            <input
-              type="text"
+            <LinkableInput
               value={slot}
-              onChange={(e) => onChange(index, e.target.value)}
+              onValueChange={(value) => onChange(index, value)}
               placeholder={placeholder}
-              className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm"
+              className="px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm"
               required={required && index === 0}
             />
             {slots.length > 1 && (
@@ -273,12 +274,11 @@ function NumberedSlotInput({ label, slots, onAdd, onRemove, onChange, placeholde
             <span className="w-6 h-6 bg-emerald-100 text-emerald-700 rounded-full text-xs flex items-center justify-center font-semibold flex-shrink-0">
               {index + 1}
             </span>
-            <input
-              type="text"
+            <LinkableInput
               value={slot}
-              onChange={(e) => onChange(index, e.target.value)}
+              onValueChange={(value) => onChange(index, value)}
               placeholder={placeholder}
-              className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm"
+              className="px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm"
               required={required}
             />
             {slots.length > 3 && (
@@ -342,6 +342,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
     itinerary: ['', '', ''],
     photographs: [],
     termsAndConditions: [''],
+    organizers: [],
     sponsors: [],
     poster: null,
     visibility: 'public',
@@ -384,6 +385,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
         itinerary: initialData.itinerary?.length ? initialData.itinerary : ['', '', ''],
         photographs: initialData.photographs || [],
         termsAndConditions: initialData.termsAndConditions?.length ? initialData.termsAndConditions : [''],
+        organizers: (initialData.organizers || []).map(o => ({ _id: o._id, name: o.name || '', logo: o.logo || '' })),
         sponsors: initialData.sponsors || [],
         poster: initialData.poster || null,
         visibility: initialData.visibility || 'public',
@@ -487,7 +489,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
     'Photographs',
     'Application Form',
     'Terms & Conditions',
-    'Sponsors',
+    'Organizers & Sponsors',
     'Poster & Finalize'
   ];
 
@@ -545,7 +547,12 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
       // const validTc = formData.termsAndConditions.filter(t => t.trim());
       // if (validTc.length === 0) errors.termsAndConditions = 'At least one term or condition is required';
     }
-    // Step 9 (Sponsors) — optional, no validation
+    // Step 9 (Organizers & Sponsors) — optional, but an added organizer needs a name
+    if (step === 9) {
+      if (formData.organizers.some(o => o.logo && !o.name.trim())) {
+        errors.organizers = 'Enter a name for each organizer with a logo, or remove it.';
+      }
+    }
     if (step === 10) {
       // Poster & Finalize step
       if (!acceptedTerms) errors.terms = 'You must accept the terms';
@@ -592,6 +599,29 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
       ...prev,
       [field]: prev[field].filter((_, i) => i !== index)
     }));
+  };
+
+  const addOrganizer = () => {
+    setFormData(prev => prev.organizers.length >= MAX_ORGANIZERS
+      ? prev
+      : { ...prev, organizers: [...prev.organizers, emptyOrganizer()] });
+  };
+
+  const removeOrganizer = (index) => {
+    setFormData(prev => ({ ...prev, organizers: prev.organizers.filter((_, i) => i !== index) }));
+    if (stepErrors.organizers) {
+      setStepErrors(prev => { const n = { ...prev }; delete n.organizers; return n; });
+    }
+  };
+
+  const handleOrganizerChange = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      organizers: prev.organizers.map((o, i) => i === index ? { ...o, [field]: value } : o),
+    }));
+    if (stepErrors.organizers) {
+      setStepErrors(prev => { const n = { ...prev }; delete n.organizers; return n; });
+    }
   };
 
   const addSponsor = () => {
@@ -785,7 +815,10 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
       setActiveSection(7);
       return;
     }
-    if (!validateStep(9)) return;
+    if (!validateStep(9)) {
+      setActiveSection(9);
+      return;
+    }
     setSubmitting(true);
     setApiError('');
 
@@ -820,6 +853,9 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
         itinerary: formData.itinerary.filter(s => s.trim()),
         photographs: formData.photographs,
         termsAndConditions: formData.termsAndConditions.filter(t => t.trim()),
+        organizers: formData.organizers
+          .filter(o => o.name.trim())
+          .map(o => ({ ...(o._id ? { _id: o._id } : {}), name: o.name.trim(), logo: o.logo || '' })),
         sponsors: formData.sponsors,
         poster: posterData || formData.poster,
         visibility: formData.visibility,
@@ -944,7 +980,7 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                     faqs: [{ question: '', answer: '' }, { question: '', answer: '' }, { question: '', answer: '' }],
                     whatToBring: [''], restrictions: [''],
                     includePickup: true, pickupPoints: [{ location: '', link: '', time: '' }],
-                    itinerary: ['', '', ''], photographs: [], termsAndConditions: [''], sponsors: [], poster: null, visibility: 'public', participantFields: getEventParticipantFields(), customFormFields: []
+                    itinerary: ['', '', ''], photographs: [], termsAndConditions: [''], organizers: [], sponsors: [], poster: null, visibility: 'public', participantFields: getEventParticipantFields(), customFormFields: []
                   });
                   setActiveSection(0);
                   setAcceptedTerms(false);
@@ -1278,15 +1314,19 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                       <label className="block text-sm font-semibold text-neutral-700">
                         About the Event <span className="text-red-500">*</span>
                       </label>
-                      <textarea
+                      <LinkableInput
+                        as="textarea"
                         name="about"
                         value={formData.about}
-                        onChange={handleChange}
+                        onValueChange={(value) => handleChange({ target: { name: 'about', value } })}
                         required
                         rows={6}
-                        className="w-full px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 resize-none text-sm"
+                        className="px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 resize-none text-sm"
                         placeholder="Describe your event in detail. What makes it special? What can guests expect?"
                       />
+                      <p className="text-xs text-neutral-500">
+                        Tip: paste a web address, or use the link button to add one with your own text. Links also work in highlights, inclusions, requirements, schedule, FAQ answers and terms.
+                      </p>
                     </div>
                   </div>
                 )}
@@ -1359,12 +1399,15 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                               onChange={(e) => handleFAQChange(index, 'question', e.target.value)}
                               placeholder="Enter a common question..."
                             />
-                            <InputField
-                              label="Answer"
-                              value={faq.answer}
-                              onChange={(e) => handleFAQChange(index, 'answer', e.target.value)}
-                              placeholder="Provide a clear answer..."
-                            />
+                            <div className="space-y-2">
+                              <label className="block text-sm font-semibold text-neutral-700">Answer</label>
+                              <LinkableInput
+                                value={faq.answer}
+                                onValueChange={(value) => handleFAQChange(index, 'answer', value)}
+                                placeholder="Provide a clear answer..."
+                                className="px-4 py-3 rounded-xl border border-neutral-200 focus:ring-emerald-500 focus:ring-2 focus:border-transparent transition-all duration-200 bg-white shadow-sm text-sm"
+                              />
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -1785,11 +1828,12 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                             <span className="w-6 h-6 bg-emerald-100 text-emerald-700 rounded-full text-xs flex items-center justify-center font-semibold flex-shrink-0 mt-2.5">
                               {index + 1}
                             </span>
-                            <textarea
+                            <LinkableInput
+                              as="textarea"
                               value={tc}
-                              onChange={(e) => handleArrayField('termsAndConditions', index, e.target.value)}
+                              onValueChange={(value) => handleArrayField('termsAndConditions', index, value)}
                               placeholder={index === 0 ? 'e.g., Cancellation is allowed up to 48 hours before the event' : 'Add another term or condition'}
-                              className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm resize-none"
+                              className="px-4 py-3 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm resize-none"
                               rows={2}
                               required={index === 0}
                             />
@@ -1813,11 +1857,54 @@ export default function HostEventPage({ isEdit = false, initialData = null, admi
                 {activeSection === 9 && (
                   <div className="space-y-6 sm:space-y-8">
                     <SectionHeader
-                      title="Sponsors"
-                      description="Add sponsors for your event (Optional)"
+                      title="Organizers & Sponsors"
+                      description="Add co-organizers and sponsors for your event (Optional)"
                       icon={Star}
                       number={9}
                     />
+
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-base font-bold text-neutral-900">Organizers</h3>
+                        <p className="text-sm text-neutral-500">
+                          Organizing with someone else? Add them here. Their names and logos appear next to yours on the event page and on guest passes.
+                        </p>
+                      </div>
+                      {stepErrors.organizers && (
+                        <p className="text-sm font-medium text-red-600">{stepErrors.organizers}</p>
+                      )}
+                      {formData.organizers.map((organizer, index) => (
+                        <div key={organizer._id || index} className="relative p-4 sm:p-5 bg-white border border-neutral-200 rounded-2xl shadow-sm">
+                          <button
+                            type="button"
+                            onClick={() => removeOrganizer(index)}
+                            className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            aria-label={`Remove organizer ${index + 1}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          <OrganizerFields
+                            organizer={organizer}
+                            index={index}
+                            idPrefix="host"
+                            onChange={(field, value) => handleOrganizerChange(index, field, value)}
+                          />
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={addOrganizer}
+                        disabled={formData.organizers.length >= MAX_ORGANIZERS}
+                        className="w-full py-3 border-2 border-dashed border-emerald-300 text-emerald-600 rounded-2xl hover:bg-emerald-50 transition-colors flex items-center justify-center gap-2 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Plus className="w-5 h-5" />
+                        Add Organizer
+                      </button>
+                    </div>
+
+                    <div className="border-t border-neutral-200 pt-6">
+                      <h3 className="text-base font-bold text-neutral-900">Sponsors</h3>
+                    </div>
 
                     <div className="space-y-6">
                       {formData.sponsors.map((sponsor, index) => (
