@@ -75,6 +75,15 @@ const safeCharge = (value) => {
     return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed * 100) / 100) : 0;
 };
 
+// Form option amounts are signed: a negative amount is a discount.
+const MAX_OPTION_AMOUNT = 10_000_000;
+const safeOptionCharge = (value) => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return 0;
+    const bounded = Math.min(MAX_OPTION_AMOUNT, Math.max(-MAX_OPTION_AMOUNT, parsed));
+    return Math.round(bounded * 100) / 100;
+};
+
 export function sanitizeCustomFormFields(input) {
     if (!Array.isArray(input)) return [];
 
@@ -95,7 +104,7 @@ export function sanitizeCustomFormFields(input) {
                 .slice(0, 50)
                 .map((option) => ({
                     value: cleanText(option?.value, 300),
-                    extraCharge: safeCharge(option?.extraCharge),
+                    extraCharge: safeOptionCharge(option?.extraCharge),
                 }))
                 .filter((option) => option.value)
             : [];
@@ -227,7 +236,8 @@ export function calculateEventBookingQuote(event, slots, rawResponses = []) {
     }
 
     const subtotal = safeCharge(event.pricePerSlot) * slotCount;
-    const baseForFees = subtotal + extraChargesTotal;
+    // Discount options can outweigh the ticket price; never charge below zero.
+    const baseForFees = Math.max(0, subtotal + extraChargesTotal);
     const fees = calculateEventFees(baseForFees, { applyPlatformFee: eventAppliesPlatformFee(event) });
 
     return {

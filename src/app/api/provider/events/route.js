@@ -7,6 +7,7 @@ import { sanitizeString } from "@/lib/sanitize";
 import { sanitizeEventOrganizers } from "@/lib/eventOrganizers";
 import { sanitizeCustomFormFields } from '@/lib/eventBooking';
 import { getEventParticipantFields } from '@/lib/eventForm';
+import { resolveEventSchedule } from '@/lib/eventSchedule';
 
 // Allow larger request bodies for image uploads and longer execution time
 export const maxDuration = 60; // seconds
@@ -143,9 +144,10 @@ export async function POST(request) {
             );
         }
 
-        // Validate itinerary (at least 1 non-empty step)
-        const itinerary = (body.itinerary || []).filter(
-            (s) => typeof s === "string" && s.trim()
+        // Validate schedule (at least 1 non-empty step, or 1 filled day for multi-day events)
+        const { itinerary, dayItinerary } = resolveEventSchedule(
+            { itinerary: body.itinerary, dayItinerary: body.dayItinerary, duration },
+            sanitizeString
         );
         if (itinerary.length === 0) {
             return NextResponse.json(
@@ -259,7 +261,8 @@ export async function POST(request) {
                 link: sanitizeString(p.link || ""),
                 time: p.time,
             })) : [],
-            itinerary: itinerary.map(sanitizeString),
+            itinerary,
+            dayItinerary,
             photographs: body.photographs || [],
             termsAndConditions: termsAndConditions.map(sanitizeString),
             sponsors,

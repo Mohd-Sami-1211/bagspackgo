@@ -15,6 +15,13 @@ export function getEventParticipantFields(fields) {
         .map(({ id }) => id);
 }
 
+// Option amounts are signed: positive adds a charge, negative is a discount.
+export function formatExtraCharge(amount) {
+    const value = Number(amount) || 0;
+    if (value === 0) return '';
+    return `${value > 0 ? '+' : '−'}₹${Math.abs(value).toLocaleString('en-IN')}`;
+}
+
 export function getEventCustomFormFields(event) {
     if (event.applicationFormType !== 'customized') return [];
 
