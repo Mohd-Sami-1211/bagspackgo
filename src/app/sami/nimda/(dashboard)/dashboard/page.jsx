@@ -121,17 +121,17 @@ export default function AdminDashboardPage() {
 
             {/* Stat Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard icon={Users} label="Total Travelers" value={stats?.totalUsers ?? '—'} color="blue" link="/admin/users" loading={loading} />
-                <StatCard icon={UserCheck} label="Service Providers" value={stats?.totalProviders ?? '—'} color="emerald" link="/admin/providers" loading={loading} />
-                <StatCard icon={CalendarCheck} label="Total Bookings" value={stats?.totalBookings ?? '—'} color="violet" link="/admin/bookings" loading={loading} />
-                <StatCard icon={IndianRupee} label="Revenue This Month" value={stats ? `₹${stats.revenueThisMonth.toLocaleString('en-IN')}` : '—'} color="amber" link="/admin/payments" loading={loading} />
+                <StatCard icon={Users} label="Total Travelers" value={stats?.totalUsers ?? '—'} color="blue" link="/sami/nimda/users" loading={loading} />
+                <StatCard icon={UserCheck} label="Service Providers" value={stats?.totalProviders ?? '—'} color="emerald" link="/sami/nimda/providers" loading={loading} />
+                <StatCard icon={CalendarCheck} label="Total Bookings" value={stats?.totalBookings ?? '—'} color="violet" link="/sami/nimda/bookings" loading={loading} />
+                <StatCard icon={IndianRupee} label="Revenue This Month" value={stats ? `₹${stats.revenueThisMonth.toLocaleString('en-IN')}` : '—'} color="amber" link="/sami/nimda/payments" loading={loading} />
             </div>
 
             {/* Secondary stat cards */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                <StatCard icon={FileText} label="Pending Applications" value={stats?.pendingApplications ?? '—'} color="amber" link="/admin/applications" loading={loading} sub="Awaiting your review" />
-                <StatCard icon={Headphones} label="Open Support Tickets" value={stats?.unresolvedSupport ?? '—'} color="red" link="/admin/support" loading={loading} sub="Pending or in-progress" />
-                <StatCard icon={Bell} label="Unread Notifications" value={stats?.unreadNotifications ?? '—'} color="violet" link="/admin/notifications" loading={loading} sub="Click to review" />
+                <StatCard icon={FileText} label="Pending Applications" value={stats?.pendingApplications ?? '—'} color="amber" link="/sami/nimda/applications" loading={loading} sub="Awaiting your review" />
+                <StatCard icon={Headphones} label="Open Support Tickets" value={stats?.unresolvedSupport ?? '—'} color="red" link="/sami/nimda/support" loading={loading} sub="Pending or in-progress" />
+                <StatCard icon={Bell} label="Unread Notifications" value={stats?.unreadNotifications ?? '—'} color="violet" link="/sami/nimda/notifications" loading={loading} sub="Click to review" />
             </div>
 
             {/* Charts Row */}
@@ -187,7 +187,7 @@ export default function AdminDashboardPage() {
                 <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="text-base font-bold text-white">Pending Applications</h2>
-                        <Link href="/admin/applications" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
+                        <Link href="/sami/nimda/applications" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
                             View all <ArrowRight className="w-3 h-3" />
                         </Link>
                     </div>
@@ -197,7 +197,7 @@ export default function AdminDashboardPage() {
                         )) : data?.recent.applications.length === 0 ? (
                             <p className="text-gray-600 text-sm text-center py-4">No pending applications</p>
                         ) : data?.recent.applications.map(app => (
-                            <Link key={app._id} href={`/admin/applications`}>
+                            <Link key={app._id} href={`/sami/nimda/applications`}>
                                 <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/50 hover:bg-gray-800 transition-colors cursor-pointer">
                                     <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
                                         <FileText className="w-4 h-4 text-amber-400" />
@@ -216,7 +216,7 @@ export default function AdminDashboardPage() {
                 <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="text-base font-bold text-white">Open Support</h2>
-                        <Link href="/admin/support" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
+                        <Link href="/sami/nimda/support" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
                             View all <ArrowRight className="w-3 h-3" />
                         </Link>
                     </div>
@@ -226,7 +226,7 @@ export default function AdminDashboardPage() {
                         )) : data?.recent.support.length === 0 ? (
                             <p className="text-gray-600 text-sm text-center py-4">All tickets resolved 🎉</p>
                         ) : data?.recent.support.map(ticket => (
-                            <Link key={ticket._id} href="/admin/support">
+                            <Link key={ticket._id} href="/sami/nimda/support">
                                 <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/50 hover:bg-gray-800 transition-colors cursor-pointer">
                                     <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center flex-shrink-0">
                                         <Headphones className="w-4 h-4 text-red-400" />
@@ -245,7 +245,7 @@ export default function AdminDashboardPage() {
                 <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="text-base font-bold text-white">Recent Bookings</h2>
-                        <Link href="/admin/bookings" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
+                        <Link href="/sami/nimda/bookings" className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1">
                             View all <ArrowRight className="w-3 h-3" />
                         </Link>
                     </div>
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
                         )) : data?.recent.bookings.length === 0 ? (
                             <p className="text-gray-600 text-sm text-center py-4">No bookings yet</p>
                         ) : data?.recent.bookings.map(b => (
-                            <Link key={b._id} href="/admin/bookings">
+                            <Link key={b._id} href="/sami/nimda/bookings">
                                 <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/50 hover:bg-gray-800 transition-colors cursor-pointer">
                                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
                                         <CalendarCheck className="w-4 h-4 text-emerald-400" />

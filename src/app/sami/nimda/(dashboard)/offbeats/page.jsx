@@ -85,12 +85,12 @@ export default function AdminOffBeatsPage() {
                     <p className="text-gray-400 text-sm">Create and manage offbeat destinations</p>
                 </div>
                 <div className="flex gap-3">
-                    <Link href="/admin/offbeats/inquiries">
+                    <Link href="/sami/nimda/offbeats/inquiries">
                         <button className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition border border-gray-700">
                             View Inquiries
                         </button>
                     </Link>
-                    <Link href="/admin/offbeats/new">
+                    <Link href="/sami/nimda/offbeats/new">
                         <button className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition">
                             <Plus size={18} /> Add OffBeat
                         </button>
@@ -170,7 +170,7 @@ export default function AdminOffBeatsPage() {
                                         </td>
                                         <td className="px-6 py-4">{offbeat.visitCount || 0}</td>
                                         <td className="px-6 py-4 text-right space-x-3">
-                                            <Link href={`/admin/offbeats/${offbeat._id}/edit`} className="text-blue-400 hover:text-blue-300 inline-block">
+                                            <Link href={`/sami/nimda/offbeats/${offbeat._id}/edit`} className="text-blue-400 hover:text-blue-300 inline-block">
                                                 <Edit size={18} />
                                             </Link>
                                             <button onClick={() => handleDelete(offbeat._id)} className="text-red-400 hover:text-red-300 inline-block">

@@ -549,7 +549,7 @@ const NewPackage = ({ initialData = null, isEdit = false, adminMode = false, pro
       localStorage.removeItem('newTripPackageDraft');
       setTimeout(() => {
         setShowSuccess(false);
-        router.push(adminMode ? `/admin/providers/${providerId}` : '/serviceprovider/dashboard/settings/packages');
+        router.push(adminMode ? `/sami/nimda/providers/${providerId}` : '/serviceprovider/dashboard/settings/packages');
       }, 2500);
     } catch (error) {
       console.error('Error creating package:', error);

@@ -44,7 +44,7 @@ export default function AdminOffBeatBookingsPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
-                <Link href="/admin/offbeats" className="text-gray-400 hover:text-white transition">
+                <Link href="/sami/nimda/offbeats" className="text-gray-400 hover:text-white transition">
                     <ArrowLeft size={24} />
                 </Link>
                 <div>

@@ -17,7 +17,7 @@ const adminNotificationSchema = new mongoose.Schema(
             default: '',
         },
         link: {
-            type: String, // Internal admin route, e.g. '/admin/applications'
+            type: String, // Internal admin route, e.g. '/sami/nimda/applications'
             default: '',
         },
         isRead: {

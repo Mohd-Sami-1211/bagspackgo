@@ -1,5 +1,5 @@
 import { AdminProvider } from '@/context/AdminContext';
-import '../globals.css';
+import '../../globals.css';
 
 export const metadata = {
     title: 'Admin Panel — bagspackgo',

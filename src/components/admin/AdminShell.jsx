@@ -11,21 +11,21 @@ import {
 import Link from 'next/link';
 
 const navItems = [
-    { label: 'Dashboard',     icon: LayoutDashboard, href: '/admin/dashboard',      badge: null },
-    { label: 'Analytics',     icon: BarChart3,       href: '/admin/analytics',      badge: null },
-    { label: 'Activity',      icon: Activity,        href: '/admin/activity',        badge: null },
-    { label: 'Users',         icon: Users,           href: '/admin/users',           badge: null },
-    { label: 'Providers',     icon: UserCheck,       href: '/admin/providers',       badge: null },
-    { label: 'Applications',  icon: FileText,        href: '/admin/applications',    badge: 'applications' },
-    { label: 'Bookings',      icon: CalendarCheck,   href: '/admin/bookings',        badge: null },
-    { label: 'Packages',      icon: Package,         href: '/admin/packages',        badge: null },
-    { label: 'OffBeats',      icon: Map,             href: '/admin/offbeats',        badge: null },
-    { label: 'Requests',      icon: ClipboardList,   href: '/admin/requests',        badge: 'requests' },
-    { label: 'Event Wishes',  icon: Heart,           href: '/admin/wishes',          badge: null },
-    { label: 'Companion',     icon: MessageSquare,   href: '/admin/companion',       badge: null },
-    { label: 'Payments',      icon: CreditCard,      href: '/admin/payments',        badge: null },
-    { label: 'Support',       icon: Headphones,      href: '/admin/support',         badge: 'support' },
-    { label: 'Notifications', icon: Bell,            href: '/admin/notifications',   badge: 'notifications' },
+    { label: 'Dashboard',     icon: LayoutDashboard, href: '/sami/nimda/dashboard',      badge: null },
+    { label: 'Analytics',     icon: BarChart3,       href: '/sami/nimda/analytics',      badge: null },
+    { label: 'Activity',      icon: Activity,        href: '/sami/nimda/activity',        badge: null },
+    { label: 'Users',         icon: Users,           href: '/sami/nimda/users',           badge: null },
+    { label: 'Providers',     icon: UserCheck,       href: '/sami/nimda/providers',       badge: null },
+    { label: 'Applications',  icon: FileText,        href: '/sami/nimda/applications',    badge: 'applications' },
+    { label: 'Bookings',      icon: CalendarCheck,   href: '/sami/nimda/bookings',        badge: null },
+    { label: 'Packages',      icon: Package,         href: '/sami/nimda/packages',        badge: null },
+    { label: 'OffBeats',      icon: Map,             href: '/sami/nimda/offbeats',        badge: null },
+    { label: 'Requests',      icon: ClipboardList,   href: '/sami/nimda/requests',        badge: 'requests' },
+    { label: 'Event Wishes',  icon: Heart,           href: '/sami/nimda/wishes',          badge: null },
+    { label: 'Companion',     icon: MessageSquare,   href: '/sami/nimda/companion',       badge: null },
+    { label: 'Payments',      icon: CreditCard,      href: '/sami/nimda/payments',        badge: null },
+    { label: 'Support',       icon: Headphones,      href: '/sami/nimda/support',         badge: 'support' },
+    { label: 'Notifications', icon: Bell,            href: '/sami/nimda/notifications',   badge: 'notifications' },
 ];
 
 function NavItem({ item, collapsed }) {
@@ -91,7 +91,7 @@ function Sidebar({ collapsed, onClose }) {
 
             {/* Bottom */}
             <div className="border-t border-gray-800 px-3 py-4 space-y-1 flex-shrink-0">
-                <Link href="/admin/settings">
+                <Link href="/sami/nimda/settings">
                     <motion.div whileHover={{ x: 2 }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-200 hover:bg-gray-800/60 cursor-pointer group">
                         <Settings className="w-[18px] h-[18px] flex-shrink-0 text-gray-500 group-hover:text-gray-300" />
                         {!collapsed && <span className="text-sm font-medium">Settings</span>}
@@ -206,7 +206,7 @@ export default function AdminShell({ children }) {
                     <div className="flex-1" />
 
                     {/* Notification bell shortcut */}
-                    <Link href="/admin/notifications" className="text-gray-400 hover:text-white transition-colors">
+                    <Link href="/sami/nimda/notifications" className="text-gray-400 hover:text-white transition-colors">
                         <Bell className="w-5 h-5" />
                     </Link>
                 </header>

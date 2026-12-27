@@ -56,7 +56,7 @@ export default function SmartImport({ adminMode = false, providerId = null }) {
   const fileInputRef = useRef(null);
 
   const backPath = adminMode
-    ? `/admin/providers/${providerId}`
+    ? `/sami/nimda/providers/${providerId}`
     : '/serviceprovider/dashboard/settings/packages';
 
   const [mode, setMode] = useState(null);
@@ -142,7 +142,7 @@ export default function SmartImport({ adminMode = false, providerId = null }) {
       // Brief pause to show completion
       setTimeout(() => {
         if (adminMode) {
-          router.push(`/admin/providers/${providerId}/packages/new?type=trip&fromImport=true`);
+          router.push(`/sami/nimda/providers/${providerId}/packages/new?type=trip&fromImport=true`);
         } else {
           router.push('/serviceprovider/dashboard/settings/packages/new?fromImport=true');
         }

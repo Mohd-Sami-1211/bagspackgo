@@ -126,7 +126,7 @@ export default function AdminNotificationsPage() {
                                     <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
                                         <span>{new Date(notif.createdAt).toLocaleString('en-GB')}</span>
                                         {notif.link && (
-                                            <Link href={notif.link} className="flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 font-semibold transition-colors">
+                                            <Link href={notif.link.replace(/^\/admin(?=\/|$)/, '/sami/nimda')} className="flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 font-semibold transition-colors">
                                                 <LinkIcon className="w-3.5 h-3.5" /> View Original
                                             </Link>
                                         )}

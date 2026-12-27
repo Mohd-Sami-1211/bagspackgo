@@ -21,12 +21,14 @@ export default function ClientLayout({ children }) {
         pathname === '/signin' ||
         pathname === '/signup' ||
         pathname?.includes('/admin') ||
+        pathname?.includes('/sami/nimda') ||
         pathname?.includes('/serviceprovider');
 
     const hideFooter =
         pathname === '/signin' ||
         pathname === '/signup' ||
         pathname?.includes('/admin') ||
+        pathname?.includes('/sami/nimda') ||
         pathname?.includes('/serviceprovider');
 
     return (

@@ -2,22 +2,24 @@ import { NextResponse } from 'next/server';
 
 const ADMIN_TOKEN_NAME = 'bgp_admin_token';
 
+const ADMIN_BASE_PATH = '/sami/nimda';
+
 /**
- * Middleware: Protects all /admin/* routes except /admin/login and /admin/setup
+ * Middleware: Protects all /sami/nimda/* routes except /sami/nimda/login and /sami/nimda/setup
  * Also ensures /api/admin/* routes require admin token (except auth sub-routes)
  */
 export function middleware(request) {
     const { pathname } = request.nextUrl;
 
     // ── Admin page routes ──────────────────────────────────────────────────────
-    if (pathname.startsWith('/admin')) {
-        const publicAdminPaths = ['/admin/login', '/admin/setup'];
+    if (pathname.startsWith(ADMIN_BASE_PATH)) {
+        const publicAdminPaths = [`${ADMIN_BASE_PATH}/login`, `${ADMIN_BASE_PATH}/setup`];
         const isPublic = publicAdminPaths.some(p => pathname === p || pathname.startsWith(p + '/'));
 
         const adminToken = request.cookies.get(ADMIN_TOKEN_NAME)?.value;
 
         if (!isPublic && !adminToken) {
-            const loginUrl = new URL('/admin/login', request.url);
+            const loginUrl = new URL(`${ADMIN_BASE_PATH}/login`, request.url);
             loginUrl.searchParams.set('redirect', pathname);
             return NextResponse.redirect(loginUrl);
         }
@@ -31,6 +33,6 @@ export function middleware(request) {
 
 export const config = {
     matcher: [
-        '/admin/:path*',
+        '/sami/nimda/:path*',
     ],
 };

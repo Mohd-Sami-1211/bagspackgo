@@ -76,7 +76,7 @@ export default function AdminProviderDetailPage() {
         try {
             const res = await fetch(`/api/admin/providers/${id}`, { method: 'DELETE' });
             const data = await res.json();
-            if (data.success) router.push('/admin/providers');
+            if (data.success) router.push('/sami/nimda/providers');
             else alert(data.message);
         } catch { alert('Action failed'); }
     };
@@ -148,7 +148,7 @@ export default function AdminProviderDetailPage() {
             {/* Back + Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <button onClick={() => router.push('/admin/providers')} className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 flex items-center justify-center transition-colors">
+                    <button onClick={() => router.push('/sami/nimda/providers')} className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 flex items-center justify-center transition-colors">
                         <ArrowLeft size={18} />
                     </button>
                     <div>
@@ -333,7 +333,7 @@ export default function AdminProviderDetailPage() {
                                 <>
                                 <div className="fixed inset-0 z-10" onClick={() => setShowAddMenu(false)} />
                                 <div className="absolute right-0 top-12 z-20 bg-gray-800 border border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[220px]">
-                                    <button onClick={() => { setShowAddMenu(false); router.push(`/admin/providers/${id}/packages/smart-import`); }} className="w-full px-4 py-3 text-left text-sm text-gray-300 hover:bg-violet-500/10 hover:text-white flex items-center justify-between transition-colors">
+                                    <button onClick={() => { setShowAddMenu(false); router.push(`/sami/nimda/providers/${id}/packages/smart-import`); }} className="w-full px-4 py-3 text-left text-sm text-gray-300 hover:bg-violet-500/10 hover:text-white flex items-center justify-between transition-colors">
                                         <span className="flex items-center gap-3"><Sparkles size={16} className="text-violet-400" /> Smart Import</span>
                                         <span className="text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-violet-500 to-purple-500 text-white px-1.5 py-0.5 rounded-md">AI</span>
                                     </button>
@@ -342,7 +342,7 @@ export default function AdminProviderDetailPage() {
                                         <span className="text-[9px] font-bold text-gray-600 uppercase tracking-wider shrink-0">Or manually</span>
                                         <div className="flex-1 h-px bg-gray-700" />
                                     </div>
-                                    <button onClick={() => { setShowAddMenu(false); router.push(`/admin/providers/${id}/packages/new?type=trip`); }} className="w-full px-4 py-3 text-left text-sm text-gray-300 hover:bg-gray-700/50 hover:text-white flex items-center gap-3 transition-colors">
+                                    <button onClick={() => { setShowAddMenu(false); router.push(`/sami/nimda/providers/${id}/packages/new?type=trip`); }} className="w-full px-4 py-3 text-left text-sm text-gray-300 hover:bg-gray-700/50 hover:text-white flex items-center gap-3 transition-colors">
                                         <Car size={16} className="text-purple-400" /> Trip Package
                                     </button>
                                 </div>
@@ -356,7 +356,7 @@ export default function AdminProviderDetailPage() {
                             const minPrice = pkg.pricingTiers?.length > 0 ? Math.min(...pkg.pricingTiers.map(t => parseFloat(t.price) || 0).filter(p => p > 0)) : 0;
                             const maxPrice = pkg.pricingTiers?.length > 0 ? Math.max(...pkg.pricingTiers.map(t => parseFloat(t.price) || 0)) : 0;
                             return (
-                            <div key={pkg._id} className="bg-gray-900 border border-gray-800 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-gray-600 transition-colors cursor-pointer group" onClick={() => router.push(`/admin/providers/${id}/packages/${pkg._id}`)}>
+                            <div key={pkg._id} className="bg-gray-900 border border-gray-800 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-gray-600 transition-colors cursor-pointer group" onClick={() => router.push(`/sami/nimda/providers/${id}/packages/${pkg._id}`)}>
                                 <div className="flex items-center gap-4 min-w-0 flex-1">
                                     <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-purple-500/10 text-purple-400">
                                         <Car size={18} />
@@ -386,14 +386,14 @@ export default function AdminProviderDetailPage() {
                                     )}
                                     <button
                                         title="Edit Package"
-                                        onClick={() => router.push(`/admin/providers/${id}/packages/${pkg._id}/edit`)}
+                                        onClick={() => router.push(`/sami/nimda/providers/${id}/packages/${pkg._id}/edit`)}
                                         className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
                                     >
                                         <Edit2 size={14} />
                                     </button>
                                     <button
                                         title="Duplicate as New"
-                                        onClick={() => router.push(`/admin/providers/${id}/packages/new?type=${pkg.category || 'trip'}&duplicate=${pkg._id}`)}
+                                        onClick={() => router.push(`/sami/nimda/providers/${id}/packages/new?type=${pkg.category || 'trip'}&duplicate=${pkg._id}`)}
                                         className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-blue-500/10 hover:text-blue-400 transition-colors"
                                     >
                                         <Copy size={14} />
@@ -429,7 +429,7 @@ export default function AdminProviderDetailPage() {
                         {(!provider.events || provider.events.length === 0) ? (
                             <EmptyState icon={Calendar} text="No events hosted yet." />
                         ) : provider.events.map(ev => (
-                            <div key={ev._id} className="bg-gray-900 border border-gray-800 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-gray-600 transition-colors cursor-pointer group" onClick={() => router.push(`/admin/providers/${id}/events/${ev._id}`)}>
+                            <div key={ev._id} className="bg-gray-900 border border-gray-800 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-gray-600 transition-colors cursor-pointer group" onClick={() => router.push(`/sami/nimda/providers/${id}/events/${ev._id}`)}>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-bold text-white truncate group-hover:text-emerald-400 transition-colors">{ev.title}</p>
                                     <p className="text-xs text-gray-500 flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
@@ -458,7 +458,7 @@ export default function AdminProviderDetailPage() {
                                     </span>
                                     <button
                                         title="Edit Event"
-                                        onClick={() => router.push(`/admin/providers/${id}/events/${ev._id}/edit`)}
+                                        onClick={() => router.push(`/sami/nimda/providers/${id}/events/${ev._id}/edit`)}
                                         className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
                                     >
                                         <Edit2 size={14} />

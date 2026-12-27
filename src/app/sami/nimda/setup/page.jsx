@@ -17,7 +17,7 @@ export default function AdminSetupPage() {
         // Check if setup already done
         fetch('/api/admin/auth/me').then(r => r.json()).then(data => {
             if (!data.needsSetup) {
-                router.replace(data.authenticated ? '/admin/dashboard' : '/admin/login');
+                router.replace(data.authenticated ? '/sami/nimda/dashboard' : '/sami/nimda/login');
             } else {
                 setChecking(false);
             }
@@ -40,7 +40,7 @@ export default function AdminSetupPage() {
             const data = await res.json();
             if (data.success) {
                 setDone(true);
-                setTimeout(() => router.replace('/admin/dashboard'), 1500);
+                setTimeout(() => router.replace('/sami/nimda/dashboard'), 1500);
             } else {
                 setError(data.message);
             }

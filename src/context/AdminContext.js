@@ -18,12 +18,12 @@ export function AdminProvider({ children }) {
             if (data.authenticated) {
                 setAdmin(data.admin);
             } else if (data.needsSetup) {
-                router.replace('/admin/setup');
+                router.replace('/sami/nimda/setup');
             } else {
-                router.replace('/admin/login');
+                router.replace('/sami/nimda/login');
             }
         } catch {
-            router.replace('/admin/login');
+            router.replace('/sami/nimda/login');
         } finally {
             setLoading(false);
         }
@@ -54,7 +54,7 @@ export function AdminProvider({ children }) {
     const logout = async () => {
         await fetch('/api/admin/auth/logout', { method: 'POST' });
         setAdmin(null);
-        router.replace('/admin/login');
+        router.replace('/sami/nimda/login');
     };
 
     return (

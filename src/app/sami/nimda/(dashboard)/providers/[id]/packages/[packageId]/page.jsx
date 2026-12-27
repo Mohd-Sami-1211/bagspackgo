@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import NewPackage from '@/components/serviceprovider/dashboard/Settings/NewPackage';
+import ViewPackage from '@/components/serviceprovider/dashboard/Settings/ViewPackage';
 
-export default function AdminEditPackagePage() {
+export default function AdminViewPackagePage() {
     const { id, packageId } = useParams();
     const router = useRouter();
     const [pkg, setPkg] = useState(null);
@@ -17,11 +17,11 @@ export default function AdminEditPackagePage() {
                 if (data.success) {
                     setPkg(data.package);
                 } else {
-                    router.push(`/admin/providers/${id}`);
+                    router.push(`/sami/nimda/providers/${id}`);
                 }
             } catch (error) {
                 console.error(error);
-                router.push(`/admin/providers/${id}`);
+                router.push(`/sami/nimda/providers/${id}`);
             } finally {
                 setIsLoading(false);
             }
@@ -42,7 +42,7 @@ export default function AdminEditPackagePage() {
 
     return (
         <div className="admin-dark-form">
-            <NewPackage initialData={pkg} isEdit={true} adminMode={true} providerId={id} />
+            <ViewPackage pkg={pkg} adminMode={true} providerId={id} />
         </div>
     );
 }

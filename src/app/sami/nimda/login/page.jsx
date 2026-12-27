@@ -15,9 +15,9 @@ export default function AdminLoginPage() {
     useEffect(() => {
         fetch('/api/admin/auth/me').then(r => r.json()).then(data => {
             if (data.needsSetup) {
-                router.replace('/admin/setup');
+                router.replace('/sami/nimda/setup');
             } else if (data.authenticated) {
-                router.replace('/admin/dashboard');
+                router.replace('/sami/nimda/dashboard');
             } else {
                 setChecking(false);
             }
@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
             });
             const data = await res.json();
             if (data.success) {
-                router.replace('/admin/dashboard');
+                router.replace('/sami/nimda/dashboard');
             } else {
                 setError(data.message || 'Invalid credentials.');
             }

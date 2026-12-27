@@ -129,7 +129,7 @@ export default function AdminProvidersPage() {
                                     </td>
                                 </tr>
                             ) : providers.map(provider => (
-                                <tr key={provider._id} className="hover:bg-gray-800/30 transition-colors cursor-pointer group" onClick={() => router.push(`/admin/providers/${provider._id}`)}>
+                                <tr key={provider._id} className="hover:bg-gray-800/30 transition-colors cursor-pointer group" onClick={() => router.push(`/sami/nimda/providers/${provider._id}`)}>
                                     <td className="px-6 py-4">
                                         <p className="font-semibold text-white truncate max-w-[150px] group-hover:text-emerald-400 transition-colors">{provider.username}</p>
                                         <p className="text-xs text-gray-500 mt-0.5 truncate max-w-[150px]">{provider.email}</p>
@@ -168,7 +168,7 @@ export default function AdminProvidersPage() {
                                     <td className="px-6 py-4 text-right" onClick={e => e.stopPropagation()}>
                                         <div className="flex items-center justify-end gap-1">
                                             {provider.applicationStatus === 'pending' && (
-                                                <Link href="/admin/applications" title="Go to application"
+                                                <Link href="/sami/nimda/applications" title="Go to application"
                                                     className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-emerald-500/10 hover:text-emerald-500 transition-colors">
                                                     <ExternalLink className="w-4 h-4" />
                                                 </Link>
