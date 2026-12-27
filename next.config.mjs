@@ -25,7 +25,7 @@ const nextConfig = {
         return [
             // Public data may be fetched while rendering pages, but the HTML
             // destination/profile pages are the intended search results.
-            ...['/api/events', '/api/public/offbeats'].map(source => ({
+            ...['/api/events', '/api/public/offbeats', '/api/public/bhaderwah/:path*'].map(source => ({
                 source,
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
             })),

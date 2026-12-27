@@ -396,6 +396,9 @@ const EventDetailsSkeleton = () => (
   </div>
 );
 
+// How long a signed-out visitor can browse after opening the Schedule tab.
+const SCHEDULE_LOGIN_DELAY_MS = 60 * 1000;
+
 const EventDetails = ({ event, loading = false }) => {
   const router = useRouter();
   const { user, loading: authLoading, openAuthModal } = useAuth();
@@ -584,15 +587,22 @@ const EventDetails = ({ event, loading = false }) => {
     }
   }, [formData, bookingSlots, selectedPickup, isInitialized, currentView, bookingDraftKey, event.customFormFields]);
 
-  // Show mandatory login after 7.5s on details view (user can browse briefly first)
+  // Event details stay free to browse. Login is required only once the visitor
+  // has opened the Schedule tab: one minute after that first visit, the
+  // mandatory login appears (switching to another tab doesn't cancel it).
+  const [scheduleOpenedAt, setScheduleOpenedAt] = useState(null);
   useEffect(() => {
-    if (currentView === 'details' && !authLoading && !user) {
-      const timer = setTimeout(() => {
-        openAuthModal({ closable: false, hideTabs: true, tab: 'user' });
-      }, 7500);
-      return () => clearTimeout(timer);
-    }
-  }, [currentView, authLoading, user, openAuthModal]);
+    if (activeTab === 'itinerary' && scheduleOpenedAt === null) setScheduleOpenedAt(Date.now());
+  }, [activeTab, scheduleOpenedAt]);
+
+  useEffect(() => {
+    if (currentView !== 'details' || authLoading || user || scheduleOpenedAt === null) return;
+    const remaining = Math.max(0, SCHEDULE_LOGIN_DELAY_MS - (Date.now() - scheduleOpenedAt));
+    const timer = setTimeout(() => {
+      openAuthModal({ closable: false, hideTabs: true, tab: 'user' });
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [currentView, authLoading, user, scheduleOpenedAt, openAuthModal]);
 
   // Force login when entering booking section (mandatory, non-closable)
   useEffect(() => {

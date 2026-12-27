@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import { OffBeat } from '@/models/offbeat.model';
 import { offbeatCoverRedirect, parseImageDataUrl } from '@/lib/offbeatMedia';
+import { optimizeOffbeatImage, parseRequestedWidth } from '@/lib/offbeatImageStream';
 import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -36,12 +37,14 @@ export async function GET(request, { params }) {
 
     const image = parseImageDataUrl(offbeat.coverPhoto);
     if (!image) return missingImage();
-    const body = Buffer.from(image.base64, 'base64');
-    if (!body.length) return missingImage();
+    const rawBuffer = Buffer.from(image.base64, 'base64');
+    if (!rawBuffer.length) return missingImage();
+    const requestedWidth = parseRequestedWidth(new URL(request.url).searchParams);
+    const { buffer: body, contentType } = await optimizeOffbeatImage(rawBuffer, image.contentType, requestedWidth);
     return new Response(body, {
       headers: {
         ...CACHE_HEADERS,
-        'Content-Type': image.contentType,
+        'Content-Type': contentType,
         'Content-Length': String(body.length),
       },
     });

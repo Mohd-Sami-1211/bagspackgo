@@ -19,14 +19,15 @@ export async function GET(req) {
         if (search) {
             filter.$or = [
                 { subject: { $regex: search, $options: 'i' } },
-                { description: { $regex: search, $options: 'i' } },
+                { message: { $regex: search, $options: 'i' } },
+                { phone: { $regex: search, $options: 'i' } },
                 { ticketNumber: { $regex: search, $options: 'i' } }
             ];
         }
 
         const supportTickets = await Support.find(filter)
             .populate('provider', 'username email')
-            .populate('user', 'username email')
+            .populate('user', 'username email phone')
             .sort({ createdAt: -1 })
             .lean();
 
@@ -34,8 +35,8 @@ export async function GET(req) {
         const formatted = supportTickets.map(t => ({
             ...t,
             sender: t.side === 'provider' ? t.provider : t.user,
-            senderEmail: t.senderEmail || (t.side === 'provider' ? t.provider?.email : t.user?.email),
-            phone: t.phone || 'N/A'
+            senderEmail: t.senderEmail || (t.side === 'provider' ? t.provider?.email : t.user?.email) || 'N/A',
+            phone: t.phone || (t.side === 'user' ? t.user?.phone : '') || 'N/A'
         }));
 
         return NextResponse.json({ success: true, support: formatted });

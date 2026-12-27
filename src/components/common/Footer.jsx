@@ -31,6 +31,7 @@ const Footer = () => {
             <li><Link href="/user/trip" className="text-sm text-slate-600 hover:text-emerald-600 hover:translate-x-1 inline-block transition-all font-medium">Home</Link></li>
             <li><Link href="/about" className="text-sm text-slate-600 hover:text-emerald-600 hover:translate-x-1 inline-block transition-all font-medium">About Bagspackgo</Link></li>
             <li><Link href="/user/offbeats" className="text-sm text-slate-600 hover:text-emerald-600 hover:translate-x-1 inline-block transition-all font-medium">Offbeats</Link></li>
+            <li><Link href="/user/bhaderwah" className="text-sm text-slate-600 hover:text-emerald-600 hover:translate-x-1 inline-block transition-all font-medium">Explore Bhaderwah</Link></li>
             <li><Link href="/travel-guides" className="text-sm text-slate-600 hover:text-emerald-600 font-medium">Explore Bagspackgo</Link></li>
             <li><Link href="/user/companion" className="text-sm text-slate-600 hover:text-emerald-600 font-medium">Companion Assistance</Link></li>
             <li><Link href="/user/events" className="text-sm text-slate-600 hover:text-emerald-600 hover:translate-x-1 inline-block transition-all font-medium">Events</Link></li>

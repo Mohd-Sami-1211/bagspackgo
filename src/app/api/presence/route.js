@@ -46,7 +46,7 @@ export async function POST(req) {
                     path,
                 },
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
 
         const since = new Date(Date.now() - LIVE_WINDOW_MS);
